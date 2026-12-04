@@ -1,5 +1,7 @@
 "use client";
 
+import { DEFAULT_PHONE } from "@/lib/site-defaults";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Loader2, CheckCircle2, AlertCircle, Settings, Globe, Phone, Shield, BarChart3 } from "lucide-react";
@@ -8,8 +10,8 @@ export function SiteSettingsForm({ initialSettings }: { initialSettings: Record<
   const router = useRouter();
   const [settings, setSettings] = useState({
     contact_email: initialSettings.contact_email || "prasanth.dev.studio@gmail.com",
-    contact_phone: initialSettings.contact_phone || "+91 98765 43210",
-    whatsapp_number: initialSettings.whatsapp_number || initialSettings.contact_phone || "+91 98765 43210",
+    contact_phone: initialSettings.contact_phone || DEFAULT_PHONE,
+    whatsapp_number: initialSettings.whatsapp_number || initialSettings.contact_phone || DEFAULT_PHONE,
     whatsapp_message:
       initialSettings.whatsapp_message ||
       "Hi Prasanth, I saw your portfolio and would like to discuss building a custom software/web system.",
@@ -29,6 +31,8 @@ export function SiteSettingsForm({ initialSettings }: { initialSettings: Record<
       "High-converting custom web apps, Rental Management Systems, and Inventory Tracking solutions built for modern businesses.",
     ga4_id: initialSettings.ga4_id || "",
     meta_pixel_id: initialSettings.meta_pixel_id || "",
+    google_ads_id: initialSettings.google_ads_id || "",
+    google_ads_lead_label: initialSettings.google_ads_lead_label || "",
   });
 
   const [saving, setSaving] = useState(false);
@@ -135,7 +139,7 @@ export function SiteSettingsForm({ initialSettings }: { initialSettings: Record<
               type="text"
               value={settings.contact_phone}
               onChange={(e) => handleChange("contact_phone", e.target.value)}
-              placeholder="+91 98765 43210"
+              placeholder="+91 9XXXX XXXXX"
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#c5a059] focus:ring-2 focus:ring-[#c5a059]/20 transition-all"
             />
           </div>
@@ -201,7 +205,7 @@ export function SiteSettingsForm({ initialSettings }: { initialSettings: Record<
               type="text"
               value={settings.whatsapp_number}
               onChange={(e) => handleChange("whatsapp_number", e.target.value)}
-              placeholder="+91 98765 43210"
+              placeholder="+91 9XXXX XXXXX"
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-mono placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#c5a059] transition-all"
             />
           </div>
@@ -341,6 +345,10 @@ export function SiteSettingsForm({ initialSettings }: { initialSettings: Record<
         <h3 className="text-base font-extrabold text-[#0a192f] border-b border-slate-100 pb-3">
           Ad Campaign Analytics & Tracking Pixels
         </h3>
+        <p className="text-xs text-slate-500 -mt-1">
+          Leave a field empty to switch that tracker off. A successful contact-form submission fires GA4{" "}
+          <code>generate_lead</code>, Meta <code>Lead</code>, and the Google Ads conversion above.
+        </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider block">
@@ -363,7 +371,33 @@ export function SiteSettingsForm({ initialSettings }: { initialSettings: Record<
               type="text"
               value={settings.meta_pixel_id}
               onChange={(e) => handleChange("meta_pixel_id", e.target.value)}
-              placeholder="PIXEL-XXXXXXXX"
+              placeholder="123456789012345"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-mono placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#c5a059] transition-all"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider block">
+              Google Ads Tag ID
+            </label>
+            <input
+              type="text"
+              value={settings.google_ads_id}
+              onChange={(e) => handleChange("google_ads_id", e.target.value)}
+              placeholder="AW-XXXXXXXXXX"
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-mono placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#c5a059] transition-all"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider block">
+              Google Ads Lead Conversion Label
+            </label>
+            <input
+              type="text"
+              value={settings.google_ads_lead_label}
+              onChange={(e) => handleChange("google_ads_lead_label", e.target.value)}
+              placeholder="AbCdEfGhIjK_123"
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-900 font-mono placeholder-slate-400 focus:bg-white focus:outline-none focus:border-[#c5a059] transition-all"
             />
           </div>

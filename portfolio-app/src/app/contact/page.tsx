@@ -1,3 +1,4 @@
+import { DEFAULT_PHONE } from "@/lib/site-defaults";
 import { getSafeSiteSettings } from "@/lib/db";
 import { ContactForm } from "@/components/contact/ContactForm";
 import {
@@ -26,9 +27,9 @@ export const metadata = {
 export default async function ContactPage() {
   const siteSettings = await getSafeSiteSettings();
 
-  const whatsappNumber = (siteSettings.whatsapp_number || siteSettings.contact_phone || "+91 98765 43210").replace(/[^0-9+]/g, "");
-  const cleanPhone = (siteSettings.contact_phone || siteSettings.whatsapp_number || "+91 98765 43210").replace(/[^0-9+]/g, "");
-  const displayPhone = siteSettings.contact_phone || siteSettings.whatsapp_number || "+91 98765 43210";
+  const whatsappNumber = (siteSettings.whatsapp_number || siteSettings.contact_phone || DEFAULT_PHONE).replace(/[^0-9+]/g, "");
+  const cleanPhone = (siteSettings.contact_phone || siteSettings.whatsapp_number || DEFAULT_PHONE).replace(/[^0-9+]/g, "");
+  const displayPhone = siteSettings.contact_phone || siteSettings.whatsapp_number || DEFAULT_PHONE;
   const displayEmail = siteSettings.contact_email || "prasanth.dev.studio@gmail.com";
   const developerName = siteSettings.developer_name || "Prasanth";
   const whatsappGreeting = encodeURIComponent(
@@ -340,10 +341,10 @@ export default async function ContactPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto text-xs">
           <div className="glass-card p-6 rounded-2xl border border-slate-200/90 shadow-sm space-y-2 bg-white/95">
             <h3 className="font-bold text-[#0a192f] text-sm">
-              How much does a typical custom web app project cost?
+              How much does a website or custom app cost?
             </h3>
             <p className="text-slate-600 leading-relaxed">
-              Most starter systems and business MVPs range between $1,000 to $5,000 depending on complexity, user roles, and integrations. Every quote is 100% fixed-price with clear milestone deliverables — you will never be surprised by open-ended hourly billing.
+              Business websites start at ₹14,999, websites with an admin panel and Google setup at ₹29,999, and website + ads packages at ₹49,999. Custom software (booking, billing, inventory, CRM) is quoted after a free call. Every quote is fixed-price with clear milestones — no hourly billing surprises.
             </p>
           </div>
 

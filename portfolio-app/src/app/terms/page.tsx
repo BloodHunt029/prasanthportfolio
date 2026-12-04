@@ -1,3 +1,4 @@
+import { DEFAULT_PHONE } from "@/lib/site-defaults";
 import Link from "next/link";
 import { ShieldCheck, ArrowLeft, FileCheck, Scale, Lock } from "lucide-react";
 import { getSafePageBySlug, getSafeSiteSettings, DEFAULT_TERMS_PAGE } from "@/lib/db";
@@ -18,7 +19,7 @@ export default async function TermsPage() {
   const settings = await getSafeSiteSettings();
 
   const developerEmail = settings.contact_email || "prasanth.dev.studio@gmail.com";
-  const developerPhone = settings.contact_phone || settings.whatsapp_number || "+91 98765 43210";
+  const developerPhone = settings.contact_phone || settings.whatsapp_number || DEFAULT_PHONE;
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">

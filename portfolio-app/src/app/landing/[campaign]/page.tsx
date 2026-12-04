@@ -1,161 +1,316 @@
 import { notFound } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
-import { prisma } from "@/lib/db";
-import { CheckCircle2, ShieldCheck, ExternalLink, Code2, ArrowRight } from "lucide-react";
+import Image from "next/image";
+import type { Metadata } from "next";
+import {
+  CheckCircle2,
+  MessageCircle,
+  Phone,
+  ArrowRight,
+  XCircle,
+  Sparkles,
+  ShieldCheck,
+  UserCheck,
+  Megaphone,
+  Wallet,
+  MapPin,
+  ChevronDown,
+} from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
+import { TrackedContactLink } from "@/components/ui/TrackedContactLink";
+import { getSafeProjects, getSafeSiteSettings } from "@/lib/db";
+import { DEFAULT_PHONE, PACKAGES, CARE_PLAN } from "@/lib/site-defaults";
+import { LANDING_CAMPAIGNS, resolveCity, withCity } from "@/lib/landing-campaigns";
 
-export const revalidate = 0;
+type Props = {
+  params: Promise<{ campaign: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
-export async function generateMetadata({ params }: { params: Promise<{ campaign: string }> }) {
+export function generateStaticParams() {
+  return Object.keys(LANDING_CAMPAIGNS).map((campaign) => ({ campaign }));
+}
+
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { campaign } = await params;
+  const config = LANDING_CAMPAIGNS[campaign];
+  if (!config) return { title: "Page not found" };
+  const city = resolveCity((await searchParams).city);
   return {
-    title: `Custom ${campaign.replace("-", " ")} Solutions | Prasanth Dev`,
-    description: `High-performance custom software build for ${campaign.replace("-", " ")}. Direct developer access, fast delivery, live demos available.`,
+    title: withCity(config.metaTitle, city),
+    description: withCity(config.metaDescription, city),
+    // Ad-only pages: keep them out of Google's organic index so they don't compete with your main pages.
+    robots: { index: false, follow: true },
+    alternates: { canonical: `/landing/${config.slug}` },
   };
 }
 
-export default async function CampaignLandingPage({ params }: { params: Promise<{ campaign: string }> }) {
+export default async function CampaignLandingPage({ params, searchParams }: Props) {
   const { campaign } = await params;
+  const config = LANDING_CAMPAIGNS[campaign];
+  if (!config) notFound();
 
-  const campaignConfigs: Record<string, any> = {
-    "rental-management": {
-      title: "Custom Rental & Property Management Software Engineered For Your Portfolio",
-      badge: "Paid Ad Special — Rental Systems",
-      subheadline:
-        "Replace expensive monthly per-unit SaaS subscriptions with a custom rental management web app tailored to your exact property operations.",
-      heroImage: "/images/rental.png",
-      demoSlug: "propflow-rental-management",
-      bulletPoints: [
-        "Digital tenant lease agreements & auto payment processing",
-        "Tenant maintenance portal with photo uploads & status queue",
-        "Multi-property vacancy metrics & financial P&L reporting",
-        "100% source code ownership with zero recurring SaaS fees",
-      ],
-    },
-    "inventory-systems": {
-      title: "Real-Time Multi-Warehouse Inventory & Barcode Tracking Systems",
-      badge: "Paid Ad Special — Inventory Suites",
-      subheadline:
-        "Eliminate stockouts and manual inventory count errors with web-based barcode scanning, automated supplier PO generation, and instant multi-store stock sync.",
-      heroImage: "/images/inventory.png",
-      demoSlug: "nexusstock-inventory-system",
-      bulletPoints: [
-        "Web barcode & QR scanner app for warehouse staff",
-        "Automated low-stock threshold email alerts",
-        "Supplier purchase order generation & receipt tracking",
-        "Sub-second inventory synchronization across locations",
-      ],
-    },
-    "custom-web-apps": {
-      title: "Tailor-Made Business Software & Web Apps Built In 3 Weeks",
-      badge: "Custom Business Systems",
-      subheadline:
-        "Turn complex operational workflows into clean, mobile-optimized Next.js web applications engineered for speed, security, and growth.",
-      heroImage: "/images/analytics.png",
-      demoSlug: "pulseanalytics-saas-dashboard",
-      bulletPoints: [
-        "Direct communication with a Senior Full-Stack Engineer",
-        "Modern Next.js 16 + React 19 + PostgreSQL architecture",
-        "Fixed-price development quotes with guaranteed launch dates",
-        "Full post-launch maintenance & security backup options",
-      ],
-    },
-  };
+  const city = resolveCity((await searchParams).city);
+  const [settings, projects] = await Promise.all([getSafeSiteSettings(), getSafeProjects()]);
 
-  const config = campaignConfigs[campaign] || campaignConfigs["custom-web-apps"];
-
-  // Fetch relevant project for showcase
-  let project = null;
-  try {
-    project = await prisma.project.findFirst({
-      where: { slug: config.demoSlug },
-    });
-  } catch (e) {
-    console.error("Error fetching campaign project:", e);
-  }
+  const phone = settings.whatsapp_number || settings.contact_phone || DEFAULT_PHONE;
+  const phoneDigits = phone.replace(/\D/g, "");
+  const callHref = `tel:+${phoneDigits}`;
+  const whatsappHref = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(config.whatsappMessage)}`;
+  const source = `landing:${config.slug}${city !== "Chennai" ? `:${city.toLowerCase()}` : ""}`;
+  const recentWork = projects.slice(0, 3);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
-      {/* Campaign Top Banner */}
-      <div className="flex items-center justify-between p-4 rounded-2xl glass-card border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-white to-slate-50 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-[#c5a059] flex items-center justify-center font-bold">
-            <Code2 className="w-4 h-4" />
-          </div>
-          <span className="text-xs font-bold text-[#0a192f] tracking-wide">
-            Prasanth<span className="text-[#c5a059]">.dev</span> Studio Campaign
-          </span>
-        </div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#c5a059]">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Special Offer: Free Tech Consultation</span>
-        </div>
-      </div>
+    <div className="pb-24 lg:pb-0">
+      {/* ── Hero + form (above the fold on desktop) ───────────────────────────── */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-amber-50/70 via-white to-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 lg:pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div className="lg:col-span-7 space-y-6">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 border border-amber-200 text-amber-800 text-xs font-semibold">
+              <MapPin className="w-3.5 h-3.5" />
+              {withCity(config.badge, city)}
+            </span>
 
-      {/* Hero */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[#c5a059] text-xs font-semibold uppercase tracking-wider">
-            {config.badge}
-          </div>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0a192f] tracking-tight leading-[1.1]">
+              {withCity(config.headline, city)}
+            </h1>
 
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#0a192f] tracking-tight leading-tight">
-            {config.title}
-          </h1>
+            <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl">
+              {withCity(config.subheadline, city)}
+            </p>
 
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
-            {config.subheadline}
-          </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              {config.bullets.map((point) => (
+                <li key={point} className="flex items-start gap-2.5 text-sm text-slate-700">
+                  <CheckCircle2 className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
 
-          <ul className="space-y-3 pt-2">
-            {config.bulletPoints.map((point: string, i: number) => (
-              <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
-                <CheckCircle2 className="w-5 h-5 text-[#c5a059] shrink-0 mt-0.5" />
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="pt-4 flex flex-wrap items-center gap-4">
-            <a
-              href="#lead-form"
-              className="px-8 py-4 rounded-xl bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 font-bold text-base hover:opacity-95 transition-all shadow-xl shadow-[#c5a059]/20"
-            >
-              Get Free Custom Proposal
-            </a>
-            {project?.demoUrl && (
-              <a
-                href={project.demoUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-4 rounded-xl bg-white border border-slate-200 text-slate-700 hover:text-[#0a192f] hover:border-[#c5a059] font-semibold text-sm shadow-sm transition-colors flex items-center gap-2"
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <TrackedContactLink
+                channel="whatsapp"
+                href={whatsappHref}
+                className="px-6 py-3.5 rounded-xl bg-[#25D366] text-white font-bold text-sm hover:brightness-95 transition-all shadow-lg shadow-green-500/20 inline-flex items-center gap-2"
               >
-                <span>Test Live Demo</span>
-                <ExternalLink className="w-4 h-4 text-[#c5a059]" />
-              </a>
-            )}
+                <MessageCircle className="w-5 h-5" />
+                <span>WhatsApp Me Now</span>
+              </TrackedContactLink>
+              <TrackedContactLink
+                channel="phone"
+                href={callHref}
+                className="px-6 py-3.5 rounded-xl bg-white border border-slate-200 text-[#0a192f] font-semibold text-sm hover:border-amber-400 transition-colors inline-flex items-center gap-2"
+              >
+                <Phone className="w-4 h-4 text-amber-600" />
+                <span>Call {phone}</span>
+              </TrackedContactLink>
+            </div>
+
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 pt-2">
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-amber-600" /> Fixed price, no hidden charges</span>
+              <span className="inline-flex items-center gap-1.5"><Wallet className="w-4 h-4 text-amber-600" /> Pay 50% now, 50% on approval</span>
+              <span className="inline-flex items-center gap-1.5"><UserCheck className="w-4 h-4 text-amber-600" /> Free consultation</span>
+            </div>
+          </div>
+
+          <div id="lead-form" className="lg:col-span-5 scroll-mt-24 space-y-3">
+            <div className="text-center lg:text-left">
+              <h2 className="text-xl font-extrabold text-[#0a192f]">Get a Free Quote in a Few Hours</h2>
+              <p className="text-xs text-slate-500 mt-1">Tell me what you need — I&apos;ll WhatsApp you with a price and timeline.</p>
+            </div>
+            <ContactForm defaultProjectType={config.projectType} source={source} submitLabel="Get My Free Quote" />
           </div>
         </div>
+      </section>
 
-        {/* Hero Image Showcase */}
-        <div className="lg:col-span-5">
-          <div className="relative aspect-[16/10] rounded-2xl overflow-hidden glass-card border border-slate-200/90 shadow-2xl">
-            <Image src={config.heroImage} alt={config.title} fill className="object-cover" priority />
-          </div>
+      {/* ── Problems → solutions ───────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">Sound Familiar?</h2>
         </div>
-      </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {config.painPoints.map((p) => (
+            <div key={p.problem} className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4 shadow-sm">
+              <div className="flex items-start gap-2.5 text-sm font-semibold text-slate-800">
+                <XCircle className="w-5 h-5 text-rose-500 shrink-0 mt-0.5" />
+                <span>{p.problem}</span>
+              </div>
+              <div className="flex items-start gap-2.5 text-sm text-slate-600 pt-4 border-t border-slate-100">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                <span>{p.solution}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
-      {/* Embedded Lead Capture Form Section */}
-      <div id="lead-form" className="max-w-4xl mx-auto space-y-8 pt-8 border-t border-slate-200">
-        <div className="text-center space-y-2">
-          <h2 className="text-3xl font-extrabold text-[#0a192f]">Request Your Custom Solution Proposal</h2>
-          <p className="text-slate-600 text-sm">
-            Fill out your project details below to receive a fixed quote and estimated launch timeline.
+      {/* ── Pricing ────────────────────────────────────────────────────────────── */}
+      <section className="bg-slate-50 border-y border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">Simple, Fixed Pricing</h2>
+            <p className="text-sm text-slate-600">No hourly billing, no surprises. You know the full price before we start.</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            {PACKAGES.map((pkg) => {
+              const highlight = pkg.id === config.highlightPackage;
+              return (
+                <div
+                  key={pkg.id}
+                  className={`relative rounded-2xl p-6 sm:p-7 flex flex-col bg-white ${
+                    highlight ? "border-2 border-amber-400 shadow-xl shadow-amber-500/10" : "border border-slate-200 shadow-sm"
+                  }`}
+                >
+                  {highlight && (
+                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold whitespace-nowrap">
+                      Recommended for you
+                    </span>
+                  )}
+                  <h3 className="text-lg font-bold text-[#0a192f]">{pkg.name}</h3>
+                  <p className="text-xs text-slate-500 mt-1">{pkg.bestFor}</p>
+                  <div className="mt-4 flex items-baseline gap-1.5">
+                    <span className="text-3xl font-extrabold text-[#0a192f]">{pkg.price}</span>
+                    <span className="text-xs text-slate-500">{pkg.note}</span>
+                  </div>
+                  <p className="text-xs font-semibold text-amber-700 mt-1">{pkg.timeline}</p>
+                  <ul className="mt-5 space-y-2.5 flex-1">
+                    {pkg.features.map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                        <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <span>{f}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href="#lead-form"
+                    className={`mt-6 w-full py-3 rounded-xl text-sm font-bold text-center transition-all ${
+                      highlight
+                        ? "bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 hover:opacity-95"
+                        : "bg-slate-100 text-[#0a192f] hover:bg-slate-200"
+                    }`}
+                  >
+                    Get a Quote
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-center text-xs text-slate-500 mt-6">
+            Optional {CARE_PLAN.name}: {CARE_PLAN.price} — {CARE_PLAN.features.join(" · ")}. GST extra if applicable.
           </p>
         </div>
+      </section>
 
-        <ContactForm />
+      {/* ── Recent work (shows automatically once projects are published in Admin) ── */}
+      {recentWork.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">Recent Work</h2>
+            <Link href="/projects" className="text-sm font-semibold text-amber-700 hover:text-amber-800 inline-flex items-center gap-1">
+              See all <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {recentWork.map((p) => (
+              <Link key={p.id} href={`/projects/${p.slug}`} className="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-lg transition-shadow">
+                <div className="relative aspect-[16/10] bg-slate-100">
+                  <Image src={p.coverImage} alt={p.title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                </div>
+                <div className="p-5">
+                  <h3 className="font-bold text-[#0a192f]">{p.title}</h3>
+                  <p className="text-sm text-slate-600 mt-1 line-clamp-2">{p.shortDesc}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── How it works ───────────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">How It Works</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {[
+            { n: "1", t: "Free 15-minute call", d: "Tell me about your business. I'll suggest what you need — and what you don't — with a fixed price." },
+            { n: "2", t: "Design preview", d: "Pay 50% and see a working preview of your site within days. Request changes until you're happy." },
+            { n: "3", t: "Go live", d: "Approve, pay the balance, and your site goes live on your own domain. I'll show you how to use it." },
+          ].map((s) => (
+            <div key={s.n} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 font-extrabold flex items-center justify-center">{s.n}</span>
+              <h3 className="font-bold text-[#0a192f] mt-4">{s.t}</h3>
+              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Why me ─────────────────────────────────────────────────────────────── */}
+      <section className="bg-[#0a192f] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+          {[
+            { icon: UserCheck, t: "You talk to the person building it", d: "No sales team or middlemen. Your WhatsApp goes straight to me." },
+            { icon: Megaphone, t: "Developer + marketer", d: "I also run Google & Meta ads, so your site is built to bring enquiries — not just to look nice." },
+            { icon: Sparkles, t: "You own everything", d: "Domain in your name, full access, no lock-in. Leave any time and take it with you." },
+          ].map(({ icon: Icon, t, d }) => (
+            <div key={t} className="space-y-3">
+              <Icon className="w-7 h-7 text-amber-400" />
+              <h3 className="font-bold text-lg">{t}</h3>
+              <p className="text-sm text-slate-300 leading-relaxed">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── FAQ ────────────────────────────────────────────────────────────────── */}
+      <section className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f] text-center mb-8">Common Questions</h2>
+        <div className="space-y-3">
+          {config.faqs.map((f) => (
+            <details key={f.q} className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+              <summary className="flex items-center justify-between gap-4 cursor-pointer list-none font-semibold text-[#0a192f] text-sm sm:text-base">
+                {f.q}
+                <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 group-open:rotate-180 transition-transform" />
+              </summary>
+              <p className="text-sm text-slate-600 leading-relaxed mt-3">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Final CTA ──────────────────────────────────────────────────────────── */}
+      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+        <div className="rounded-3xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 p-8 sm:p-12 text-center space-y-5">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">Ready to Get Started?</h2>
+          <p className="text-slate-600 text-sm sm:text-base">Free consultation. No obligation. Reply on WhatsApp, usually within a few hours.</p>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a href="#lead-form" className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 font-bold text-sm hover:opacity-95">
+              Get My Free Quote
+            </a>
+            <TrackedContactLink
+              channel="whatsapp"
+              href={whatsappHref}
+              className="px-7 py-3.5 rounded-xl bg-[#25D366] text-white font-bold text-sm hover:brightness-95 inline-flex items-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4" /> WhatsApp
+            </TrackedContactLink>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Sticky mobile action bar ───────────────────────────────────────────── */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 p-3 grid grid-cols-3 gap-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <TrackedContactLink channel="phone" href={callHref} className="py-3 rounded-xl bg-slate-100 text-[#0a192f] text-xs font-bold flex items-center justify-center gap-1.5">
+          <Phone className="w-4 h-4" /> Call
+        </TrackedContactLink>
+        <TrackedContactLink channel="whatsapp" href={whatsappHref} className="py-3 rounded-xl bg-[#25D366] text-white text-xs font-bold flex items-center justify-center gap-1.5">
+          <MessageCircle className="w-4 h-4" /> WhatsApp
+        </TrackedContactLink>
+        <a href="#lead-form" className="py-3 rounded-xl bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 text-xs font-bold flex items-center justify-center">
+          Free Quote
+        </a>
       </div>
     </div>
   );

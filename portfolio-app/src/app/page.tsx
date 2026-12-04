@@ -8,10 +8,8 @@ import {
   UserCheck,
   Award,
   LifeBuoy,
-  CheckCircle2,
   Sparkles,
   ShieldCheck,
-  Users,
 } from "lucide-react";
 import { FAQSection } from "@/components/home/FAQSection";
 import { TestimonialSection } from "@/components/home/TestimonialSection";
@@ -246,6 +244,7 @@ export default async function HomePage() {
       </section>
 
       {/* 4. Featured Projects Section with Interactive Spotlight Cards */}
+      {featuredProjects.length > 0 && (
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
@@ -345,100 +344,7 @@ export default async function HomePage() {
           })}
         </div>
       </section>
-
-      {/* 5. "Recently Delivered" Interim Trust & Proof Section */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <SpotlightCard className="p-8 sm:p-12 space-y-8 bg-gradient-to-b from-slate-50 to-white border border-slate-200 shadow-sm" spotlightColor="rgba(197, 160, 89, 0.12)">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold mb-3">
-                <ShieldCheck className="w-3.5 h-3.5 text-amber-700" />
-                <span>Verified Client Systems Delivered</span>
-              </div>
-              <h3 className="text-3xl font-extrabold text-[#0a192f]">Recently Delivered Live Systems</h3>
-              <p className="text-slate-600 text-sm mt-1">
-                Custom software solutions engineered and shipped for real active client businesses.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3 text-xs text-slate-600">
-              <Users className="w-5 h-5 text-amber-700 shrink-0" />
-              <span>
-                <strong className="text-[#0a192f] block font-bold">Client Verification & References</strong>
-                Ask me directly — happy to connect you with past clients.
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Client Showcase 1: Twosomesty */}
-            <SpotlightCard className="p-6 space-y-4 bg-white border border-slate-200 shadow-sm" spotlightColor="rgba(197, 160, 89, 0.12)">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base border border-amber-200">
-                    T
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-[#0a192f] text-base">Twosomesty</h4>
-                    <span className="text-xs text-amber-700 font-medium">Live Client Software System</span>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                  Delivered & Active
-                </span>
-              </div>
-
-              <p className="text-slate-600 text-xs leading-relaxed">
-                Full-stack custom platform engineered for client e-commerce operations, order tracking, and custom workflow automation with real-time database management.
-              </p>
-
-              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
-                <span className="flex items-center gap-1 font-mono text-[11px]">
-                  <Clock className="w-3.5 h-3.5 text-amber-700" />
-                  Sprint: 18 Days
-                </span>
-                <span className="flex items-center gap-1 font-mono text-[11px]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
-                  100% Custom Architecture
-                </span>
-              </div>
-            </SpotlightCard>
-
-            {/* Client Showcase 2: Subash Build */}
-            <SpotlightCard className="p-6 space-y-4 bg-white border border-slate-200 shadow-sm" spotlightColor="rgba(197, 160, 89, 0.12)">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-base border border-amber-200">
-                    S
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-[#0a192f] text-base">Subash Build</h4>
-                    <span className="text-xs text-amber-700 font-medium">Construction Operations Platform</span>
-                  </div>
-                </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                  Delivered & Active
-                </span>
-              </div>
-
-              <p className="text-slate-600 text-xs leading-relaxed">
-                Tailored business management tool for site project estimates, contractor material allocation, and automated client status reporting.
-              </p>
-
-              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
-                <span className="flex items-center gap-1 font-mono text-[11px]">
-                  <Clock className="w-3.5 h-3.5 text-amber-700" />
-                  Sprint: 21 Days
-                </span>
-                <span className="flex items-center gap-1 font-mono text-[11px]">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-amber-700" />
-                  Site Management Suite
-                </span>
-              </div>
-            </SpotlightCard>
-          </div>
-        </SpotlightCard>
-      </section>
+      )}
 
       {/* 5. Client Testimonials Section */}
       <TestimonialSection />

@@ -3,20 +3,35 @@ import crypto from "crypto";
 
 const prisma = new PrismaClient();
 
-async function hashPassword(password: string): Promise<string> {
-  return crypto.createHash("sha256").update(password + "devstudio_salt_2026").digest("hex");
+// Same format as src/lib/auth.ts hashPassword: "scrypt$<salt>$<hash>"
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
 }
 
 async function main() {
   console.log("Seeding database with updated proof-first case study PRD content...");
 
   // Ensure Admin User exists
-  const passwordHash = await hashPassword("admin123");
+  // Run as: ADMIN_EMAIL=you@example.com ADMIN_PASSWORD='long-unique-password' npm run seed
+  const adminEmail = (process.env.ADMIN_EMAIL || "").toLowerCase().trim();
+  const adminPassword = process.env.ADMIN_PASSWORD || "";
+  if (!adminEmail || adminPassword.length < 12 || adminPassword === "admin123") {
+    throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (12+ characters) before seeding.");
+  }
+  const passwordHash = hashPassword(adminPassword);
+
+  // Remove the old public default admin account if it exists.
+  if (adminEmail !== "admin@devstudio.com") {
+    await prisma.user.deleteMany({ where: { email: "admin@devstudio.com" } });
+  }
+
   const admin = await prisma.user.upsert({
-    where: { email: "admin@devstudio.com" },
+    where: { email: adminEmail },
     update: { passwordHash },
     create: {
-      email: "admin@devstudio.com",
+      email: adminEmail,
       name: "Prasanth Dev",
       passwordHash,
       role: "ADMIN",
@@ -27,60 +42,22 @@ async function main() {
   // Project Seeding removed so only real projects created in Admin are displayed
   console.log("Admin user verified.");
 
-  // Seed Sample Leads if empty
-  const leadCount = await prisma.lead.count();
-  if (leadCount === 0) {
-    await prisma.lead.createMany({
-      data: [
-        {
-          name: "Marcus Vance",
-          email: "marcus@vanceproperties.com",
-          phone: "+1 (555) 389-1122",
-          projectType: "Rental Management",
-          budgetRange: "$3,000 - $5,000",
-          message:
-            "Hi Prasanth, I tested your PropFlow demo and love how the tenant rent collection and maintenance queue work. I manage 45 residential units in Texas and want to adapt a similar system for our business.",
-          utmSource: "google_ads",
-          utmCampaign: "rental_search_campaign",
-          status: "NEW",
-          notes: "Tested PropFlow demo. High intent landlord.",
-        },
-        {
-          name: "Sarah Jenkins",
-          email: "sjenkins@apexsupply.io",
-          phone: "+1 (555) 902-3344",
-          projectType: "Inventory System",
-          budgetRange: "$5,000+",
-          message:
-            "We run 2 distribution hubs with over 4,000 SKUs. Saw your NexusStock demo and need a similar web app with barcode scanner support.",
-          utmSource: "meta_ads",
-          utmCampaign: "inventory_b2b_retargeting",
-          status: "CONTACTED",
-          notes: "Tested NexusStock demo.",
-        },
-      ],
-    });
-  }
 
   // Seed Site Settings
   const settings = [
-    { key: "contact_email", value: "prasanth@customwebstudio.com" },
-    { key: "contact_phone", value: "+1 (555) 019-2831" },
-    { key: "contact_whatsapp", value: "+15550192831" },
     { key: "meta_title", value: "Prasanth | Real Business Software Built & Tested Live" },
     {
       key: "meta_description",
       value:
         "Portfolio of real completed custom business software — Rental Management Systems, Inventory Control, and Custom Web Apps. See live working demos.",
     },
-    { key: "ga4_id", value: "G-DEVSTUDIO2026" },
-    { key: "meta_pixel_id", value: "PIXEL-987654321" },
   ];
 
+  // Only fills in missing keys — never overwrites what you saved in Admin → Settings.
   for (const s of settings) {
     await prisma.siteSetting.upsert({
       where: { key: s.key },
-      update: { value: s.value },
+      update: {},
       create: s,
     });
   }

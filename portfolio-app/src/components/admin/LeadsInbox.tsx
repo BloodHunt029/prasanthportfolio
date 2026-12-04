@@ -302,16 +302,33 @@ export function LeadsInbox({ initialLeads }: { initialLeads: any[] }) {
                   className="text-blue-600 font-semibold hover:underline flex items-center gap-1.5 mt-0.5"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#c5a059]" />
-                  <span>{selectedLead.email}</span>
+                  <span>{selectedLead.email || "Not provided"}</span>
                 </a>
               </div>
 
               <div>
                 <span className="text-slate-400 block text-[11px]">Phone / WhatsApp</span>
-                <span className="text-[#0a192f] font-semibold flex items-center gap-1.5 mt-0.5">
-                  <Phone className="w-3.5 h-3.5 text-blue-500" />
-                  <span>{selectedLead.phone || "Not provided"}</span>
-                </span>
+                {selectedLead.phone ? (
+                  <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                    <a href={`tel:${selectedLead.phone}`} className="text-[#0a192f] font-semibold flex items-center gap-1.5 hover:underline">
+                      <Phone className="w-3.5 h-3.5 text-blue-500" />
+                      <span>{selectedLead.phone}</span>
+                    </a>
+                    <a
+                      href={`https://wa.me/${(() => {
+                        const d = selectedLead.phone.replace(/\D/g, "");
+                        return d.length === 10 ? `91${d}` : d.replace(/^0/, "91");
+                      })()}?text=${encodeURIComponent(`Hi ${selectedLead.name}, this is Prasanth — thanks for your enquiry about a ${selectedLead.projectType}.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2 py-0.5 rounded-md bg-[#25D366] text-white font-bold text-[11px] hover:brightness-95"
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+                ) : (
+                  <span className="text-slate-500 block mt-0.5">Not provided</span>
+                )}
               </div>
 
               <div>

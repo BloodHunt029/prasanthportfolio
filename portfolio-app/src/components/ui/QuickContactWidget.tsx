@@ -1,13 +1,16 @@
 "use client";
 
+import { DEFAULT_PHONE } from "@/lib/site-defaults";
+
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { MessageSquare, Phone, X, MessageCircle, ArrowUpRight, Sparkles } from "lucide-react";
+import { trackContactClick } from "@/lib/track";
 
 export function QuickContactWidget({
-  whatsappNumber = "+91 98765 43210",
-  contactPhone = "+91 98765 43210",
+  whatsappNumber = DEFAULT_PHONE,
+  contactPhone = DEFAULT_PHONE,
   customMessage = "Hi Prasanth, I saw your portfolio and would like to discuss building a custom software/web system.",
 }: {
   whatsappNumber?: string;
@@ -34,13 +37,13 @@ export function QuickContactWidget({
       .catch(() => {});
   }, []);
 
-  // Auto-hide on admin routes
-  if (pathname?.startsWith("/admin")) {
+  // Auto-hide on admin routes, and on ad landing pages (they have their own sticky action bar)
+  if (pathname?.startsWith("/admin") || pathname?.startsWith("/landing")) {
     return null;
   }
 
-  const cleanWhatsapp = (activeWhatsapp || "+91 98765 43210").replace(/[^0-9]/g, "");
-  const cleanPhone = (activePhone || activeWhatsapp || "+91 98765 43210").replace(/[^0-9+]/g, "");
+  const cleanWhatsapp = (activeWhatsapp || DEFAULT_PHONE).replace(/[^0-9]/g, "");
+  const cleanPhone = (activePhone || activeWhatsapp || DEFAULT_PHONE).replace(/[^0-9+]/g, "");
   const encodedMessage = encodeURIComponent(
     activeMessage || "Hi Prasanth, I saw your portfolio and would like to discuss building a custom software/web system."
   );
@@ -77,6 +80,7 @@ export function QuickContactWidget({
               href={whatsappUrl}
               target="_blank"
               rel="noreferrer"
+              onClick={() => trackContactClick("whatsapp")}
               className="p-3 rounded-2xl bg-amber-50 hover:bg-amber-100/80 border border-amber-200 flex items-center justify-between group transition-all"
             >
               <div className="flex items-center gap-3">
@@ -96,6 +100,7 @@ export function QuickContactWidget({
             {/* Direct Phone Call */}
             <a
               href={`tel:${cleanPhone}`}
+              onClick={() => trackContactClick("phone")}
               className="p-3 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center justify-between group transition-all"
             >
               <div className="flex items-center gap-3">

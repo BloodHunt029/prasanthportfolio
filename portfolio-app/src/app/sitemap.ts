@@ -1,5 +1,8 @@
 import { MetadataRoute } from "next";
-import { prisma } from "@/lib/db";
+import { getSafeProjects } from "@/lib/db";
+
+// Rebuild at most hourly so new projects appear without a redeploy.
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://prasanthportfolio-five.vercel.app";
@@ -14,14 +17,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Dynamic project routes
   try {
-    const projects = await prisma.project.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    });
+    // Same visibility rules as the public site (published + not hidden).
+    const projects = await getSafeProjects();
 
     const projectRoutes = projects.map((p) => ({
       url: `${baseUrl}/projects/${p.slug}`,
-      lastModified: p.updatedAt.toISOString(),
+      lastModified: new Date(p.updatedAt).toISOString(),
       changeFrequency: "monthly" as const,
       priority: 0.9,
     }));

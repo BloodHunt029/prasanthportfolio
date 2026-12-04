@@ -69,7 +69,9 @@ export function AnimatedCounter({ value, className = "" }: AnimatedCounterProps)
 
   return (
     <span ref={elementRef} className={className}>
-      {hasAnimated ? displayValue : `${prefix}0${suffix}`}
+      {/* Before animating, show the real value so search engines, no-JS visitors and
+          link previews never see "0+". */}
+      {hasAnimated ? displayValue : value}
     </span>
   );
 }

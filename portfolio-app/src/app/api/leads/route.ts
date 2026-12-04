@@ -3,6 +3,17 @@ import { prisma } from "@/lib/db";
 import { getAdminSession } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/rate-limit";
 
+function escapeHtml(value: unknown): string {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // GET /api/leads (Admin only)
 export async function GET() {
   try {
@@ -48,6 +59,7 @@ export async function POST(req: Request) {
       utmMedium,
       utmTerm,
       gclid,
+      pageUrl,
       website_hp,
     } = body;
 
@@ -57,14 +69,26 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, leadId: "hp_blocked" });
     }
 
-    if (!name || !email || !projectType || !message) {
-      return NextResponse.json({ error: "Name, email, project type, and message are required." }, { status: 400 });
+    // India-first: a mobile/WhatsApp number is required, email is optional.
+    if (!name || !projectType || (!phone && !email)) {
+      return NextResponse.json({ error: "Please enter your name and mobile number." }, { status: 400 });
+    }
+
+    if (email && (!EMAIL_RE.test(String(email)) || String(email).length > 200)) {
+      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+    }
+    if (phone && String(phone).replace(/\D/g, "").length < 10) {
+      return NextResponse.json({ error: "Please enter a valid mobile number." }, { status: 400 });
+    }
+    if (String(name).length > 120 || String(message || "").length > 5000 || String(phone || "").length > 40) {
+      return NextResponse.json({ error: "One of the fields is too long." }, { status: 400 });
     }
 
     const attributionDetails = [
       gclid ? `Google Click ID (gclid): ${gclid}` : "",
       utmMedium ? `Medium: ${utmMedium}` : "",
       utmTerm ? `Keyword/Search Term: ${utmTerm}` : "",
+      pageUrl ? `Page: ${String(pageUrl).slice(0, 200)}` : "",
     ]
       .filter(Boolean)
       .join(" | ");
@@ -72,11 +96,11 @@ export async function POST(req: Request) {
     const lead = await prisma.lead.create({
       data: {
         name,
-        email,
+        email: email || "",
         phone: phone || null,
         projectType,
         budgetRange: budgetRange || null,
-        message,
+        message: message || "",
         utmSource: utmSource || (gclid ? "google-ads" : null),
         utmCampaign: utmCampaign || null,
         notes: attributionDetails || null,
@@ -96,18 +120,22 @@ export async function POST(req: Request) {
             Authorization: `Bearer ${resendApiKey}`,
           },
           body: JSON.stringify({
-            from: "Portfolio Leads <leads@customwebstudio.com>",
+            // Must be an address on a domain verified in Resend. Until you verify your own,
+            // Resend's shared sender works (it can only deliver to your Resend account email).
+            from: process.env.RESEND_FROM || "Portfolio Leads <onboarding@resend.dev>",
+            ...(email ? { reply_to: email } : {}),
             to: notificationEmail,
-            subject: `🔥 New Lead Submission from ${name} (${projectType})`,
+            subject: `New lead: ${String(name).slice(0, 60)} (${String(projectType).slice(0, 60)})`,
             html: `
               <h2>New Lead Received!</h2>
-              <p><strong>Name:</strong> ${name}</p>
-              <p><strong>Email:</strong> ${email}</p>
-              <p><strong>Phone:</strong> ${phone || "N/A"}</p>
-              <p><strong>Project Type:</strong> ${projectType}</p>
-              <p><strong>Budget Range:</strong> ${budgetRange || "N/A"}</p>
+              <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+              <p><strong>Email:</strong> ${escapeHtml(email || "N/A")}</p>
+              <p><strong>Phone / WhatsApp:</strong> ${escapeHtml(phone || "N/A")}</p>
+              <p><strong>Project Type:</strong> ${escapeHtml(projectType)}</p>
+              <p><strong>Budget Range:</strong> ${escapeHtml(budgetRange || "N/A")}</p>
+              <p><strong>Source:</strong> ${escapeHtml(utmSource || (gclid ? "google-ads" : "direct/organic"))} ${utmCampaign ? "/ " + escapeHtml(utmCampaign) : ""}</p>
               <p><strong>Message:</strong></p>
-              <p style="background: #f4f4f4; padding: 12px; border-radius: 6px;">${message}</p>
+              <p style="background: #f4f4f4; padding: 12px; border-radius: 6px;">${escapeHtml(message || "(none)")}</p>
             `,
           }),
         });

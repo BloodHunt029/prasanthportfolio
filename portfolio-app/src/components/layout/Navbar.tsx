@@ -14,6 +14,30 @@ export function Navbar() {
     return null;
   }
 
+  // Ad landing pages: logo + one CTA only, so paid visitors aren't pulled away from the form.
+  if (pathname?.startsWith("/landing")) {
+    return (
+      <header className="fixed top-0 left-0 right-0 z-50 glass-nav">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/20">
+              <Code2 className="w-5 h-5 stroke-[2.5]" />
+            </div>
+            <span className="font-bold text-lg text-[#0a192f] tracking-tight">
+              Prasanth<span className="text-amber-600">.dev</span>
+            </span>
+          </div>
+          <a
+            href="#lead-form"
+            className="px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-950 font-bold text-sm hover:brightness-105 transition-all shadow-md shadow-amber-500/20"
+          >
+            Get Free Quote
+          </a>
+        </div>
+      </header>
+    );
+  }
+
   const navLinks = [
     { name: "Services", href: "/services" },
     { name: "Projects & Work", href: "/projects" },

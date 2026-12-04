@@ -1,9 +1,11 @@
+import { DEFAULT_PHONE } from "@/lib/site-defaults";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { QuickContactWidget } from "@/components/ui/QuickContactWidget";
+import { Analytics } from "@/components/analytics/Analytics";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -33,7 +35,7 @@ export const metadata: Metadata = {
     title: "Prasanth | Real Business Software Built & Tested Live",
     description: "Bespoke rental management systems, inventory tracking suites, and custom web applications.",
     siteName: "Prasanth Dev Studio",
-    locale: "en_US",
+    locale: "en_IN",
     type: "website",
   },
 };
@@ -84,14 +86,14 @@ export default async function RootLayout({
         url: "https://prasanthportfolio-five.vercel.app",
         logo: "https://prasanthportfolio-five.vercel.app/images/developer-workbench.png",
         description: "Bespoke web development services, rental management applications, and inventory tracking systems for business operations.",
-        priceRange: "$$",
+        priceRange: "₹₹",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Chennai",
           addressRegion: "Tamil Nadu",
           addressCountry: "India",
         },
-        telephone: siteSettings.contact_phone || "+91 98765 43210",
+        telephone: siteSettings.contact_phone || DEFAULT_PHONE,
         email: siteSettings.contact_email || "prasanth.dev.studio@gmail.com",
         founder: { "@id": "https://prasanthportfolio-five.vercel.app/#person" },
       },
@@ -115,6 +117,7 @@ export default async function RootLayout({
           contactPhone={siteSettings.contact_phone || siteSettings.whatsapp_number}
           customMessage={siteSettings.whatsapp_message}
         />
+        <Analytics settings={siteSettings} />
       </body>
     </html>
   );

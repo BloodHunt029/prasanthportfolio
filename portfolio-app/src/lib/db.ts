@@ -1,3 +1,4 @@
+import { DEFAULT_PHONE, PLACEHOLDER_PHONES } from "@/lib/site-defaults";
 import { PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
@@ -104,8 +105,8 @@ export const getSafeProjectBySlug = cache(async (slug: string) => {
 
 export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   contact_email: "prasanth.dev.studio@gmail.com",
-  contact_phone: "+91 98765 43210",
-  whatsapp_number: "+91 98765 43210",
+  contact_phone: DEFAULT_PHONE,
+  whatsapp_number: DEFAULT_PHONE,
   whatsapp_message: "Hi Prasanth, I saw your portfolio and would like to discuss building a custom software/web system.",
   developer_name: "Prasanth",
   privacy_policy_custom_notes: "",
@@ -185,7 +186,7 @@ I may update this policy from time to time. The "Last updated" date at the top s
 If you have any questions about this Privacy Policy, contact:
 - **Prasanth – Web Developer**
 - **Email:** [prasanth.dev.studio@gmail.com](mailto:prasanth.dev.studio@gmail.com)
-- **Phone:** +91 98765 43210
+- **Phone:** ${DEFAULT_PHONE}
 - **Location:** Chennai, Tamil Nadu, India`,
 };
 
@@ -265,7 +266,7 @@ I may update these Terms from time to time. The "Last updated" date shows the la
 If you have any questions about these Terms, contact:
 - **Prasanth – Web Developer**
 - **Email:** [prasanth.dev.studio@gmail.com](mailto:prasanth.dev.studio@gmail.com)
-- **Phone:** +91 98765 43210
+- **Phone:** ${DEFAULT_PHONE}
 - **Location:** Chennai, Tamil Nadu, India`,
 };
 
@@ -340,6 +341,8 @@ export const getSafeSiteSettings = cache(async (): Promise<Record<string, string
         if (!list || list.length === 0) return DEFAULT_SITE_SETTINGS;
         const map = { ...DEFAULT_SITE_SETTINGS };
         list.forEach((item) => {
+          // Skip old placeholder numbers still stored in the DB so the real default shows instead.
+          if (PLACEHOLDER_PHONES.includes(item.value.trim())) return;
           map[item.key] = item.value;
         });
         return map;

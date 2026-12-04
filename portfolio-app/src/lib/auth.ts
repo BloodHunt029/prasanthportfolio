@@ -2,10 +2,19 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import crypto from "crypto";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "dev-studio-super-secret-key-change-in-production-2026"
-);
 const COOKIE_NAME = "devstudio_admin_token";
+
+// In production JWT_SECRET must be set (Vercel → Settings → Environment Variables).
+// Without it, admin login is disabled instead of falling back to a guessable key.
+function getJwtSecret(): Uint8Array | null {
+  const secret = process.env.JWT_SECRET;
+  if (secret && secret.length >= 32) return new TextEncoder().encode(secret);
+  if (process.env.NODE_ENV !== "production") {
+    return new TextEncoder().encode("local-dev-only-secret-not-for-production-use");
+  }
+  console.error("[auth] JWT_SECRET is missing or shorter than 32 chars — admin login disabled.");
+  return null;
+}
 
 export interface JWTPayload {
   userId: string;
@@ -14,26 +23,49 @@ export interface JWTPayload {
   role: string;
 }
 
+// Format: "scrypt$<saltHex>$<hashHex>" — salted, slow hash.
 export async function hashPassword(password: string): Promise<string> {
-  return crypto.createHash("sha256").update(password + "devstudio_salt_2026").digest("hex");
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return `scrypt$${salt.toString("hex")}$${hash.toString("hex")}`;
+}
+
+// Old accounts used an unsalted-style SHA-256; still accepted so you can log in once,
+// then the login route upgrades the stored hash to scrypt.
+export function isLegacyHash(hash: string): boolean {
+  return !hash.startsWith("scrypt$");
 }
 
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  const computed = await hashPassword(password);
-  return computed === hash;
+  if (hash.startsWith("scrypt$")) {
+    const [, saltHex, hashHex] = hash.split("$");
+    if (!saltHex || !hashHex) return false;
+    const expected = Buffer.from(hashHex, "hex");
+    const actual = crypto.scryptSync(password, Buffer.from(saltHex, "hex"), expected.length);
+    return crypto.timingSafeEqual(actual, expected);
+  }
+  const legacy = Buffer.from(
+    crypto.createHash("sha256").update(password + "devstudio_salt_2026").digest("hex")
+  );
+  const stored = Buffer.from(hash);
+  return legacy.length === stored.length && crypto.timingSafeEqual(legacy, stored);
 }
 
 export async function signToken(payload: JWTPayload): Promise<string> {
+  const secret = getJwtSecret();
+  if (!secret) throw new Error("Server auth is not configured.");
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(JWT_SECRET);
+    .sign(secret);
 }
 
 export async function verifyToken(token: string): Promise<JWTPayload | null> {
+  const secret = getJwtSecret();
+  if (!secret) return null;
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, secret);
     return payload as unknown as JWTPayload;
   } catch {
     return null;

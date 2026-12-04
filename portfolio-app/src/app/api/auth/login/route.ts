@@ -1,85 +1,60 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { setAdminSession, verifyPassword, hashPassword } from "@/lib/auth";
+import { setAdminSession, verifyPassword, hashPassword, isLegacyHash } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/rate-limit";
 
-const DEFAULT_ADMIN_EMAIL = "admin@devstudio.com";
-const DEFAULT_ADMIN_PASS = "admin123";
+// The old built-in default password. It was shown publicly, so it is never accepted,
+// even if it is still stored in the database. Set a real one with `npm run seed`
+// (ADMIN_EMAIL / ADMIN_PASSWORD env vars).
+const BLOCKED_PASSWORDS = new Set(["admin123"]);
 
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anonymous-ip";
+    if (!checkRateLimit(`login:${ip}`, 5, 15 * 60 * 1000).success) {
+      return NextResponse.json({ error: "Too many attempts. Try again later." }, { status: 429 });
+    }
+
     const { email, password } = await req.json();
 
     if (!email || !password) {
       return NextResponse.json({ error: "Email and password are required." }, { status: 400 });
     }
 
-    const cleanEmail = email.toLowerCase().trim();
-
-    let user = null;
-    try {
-      user = await prisma.user.findUnique({
-        where: { email: cleanEmail },
-      });
-    } catch (dbError) {
-      console.warn("Database user lookup failed, falling back to default admin credentials check:", dbError);
+    if (BLOCKED_PASSWORDS.has(password)) {
+      return NextResponse.json(
+        { error: "This default password is disabled. Set a new admin password with the seed script." },
+        { status: 401 }
+      );
     }
 
-    if (user) {
-      const isValid = await verifyPassword(password, user.passwordHash);
-      if (isValid) {
-        await setAdminSession({
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        });
+    const cleanEmail = String(email).toLowerCase().trim();
+    const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
 
-        return NextResponse.json({
-          success: true,
-          user: { id: user.id, email: user.email, name: user.name, role: user.role },
-        });
-      }
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
     }
 
-    // Fallback: If DB user doesn't exist or DB is empty/failing on serverless, verify default credentials
-    if (cleanEmail === DEFAULT_ADMIN_EMAIL && password === DEFAULT_ADMIN_PASS) {
+    // Upgrade old SHA-256 hashes to scrypt on successful login.
+    if (isLegacyHash(user.passwordHash)) {
       try {
-        const defaultHash = await hashPassword(DEFAULT_ADMIN_PASS);
-        user = await prisma.user.upsert({
-          where: { email: DEFAULT_ADMIN_EMAIL },
-          update: {},
-          create: {
-            email: DEFAULT_ADMIN_EMAIL,
-            name: "Prasanth Dev",
-            passwordHash: defaultHash,
-            role: "ADMIN",
-          },
+        await prisma.user.update({
+          where: { id: user.id },
+          data: { passwordHash: await hashPassword(password) },
         });
       } catch (e) {
-        console.warn("Could not upsert default admin to database:", e);
+        console.warn("Could not upgrade password hash:", e);
       }
-
-      await setAdminSession({
-        id: user?.id || "admin-default-id",
-        email: DEFAULT_ADMIN_EMAIL,
-        name: "Prasanth Dev",
-        role: "ADMIN",
-      });
-
-      return NextResponse.json({
-        success: true,
-        user: {
-          id: user?.id || "admin-default-id",
-          email: DEFAULT_ADMIN_EMAIL,
-          name: "Prasanth Dev",
-          role: "ADMIN",
-        },
-      });
     }
 
-    return NextResponse.json({ error: "Invalid email or password." }, { status: 401 });
-  } catch (error: any) {
+    await setAdminSession({ id: user.id, email: user.email, name: user.name, role: user.role });
+
+    return NextResponse.json({
+      success: true,
+      user: { id: user.id, email: user.email, name: user.name, role: user.role },
+    });
+  } catch (error) {
     console.error("Login error:", error);
-    return NextResponse.json({ error: error?.message || "Internal server error." }, { status: 500 });
+    return NextResponse.json({ error: "Login failed. Please try again." }, { status: 500 });
   }
 }
