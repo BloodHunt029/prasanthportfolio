@@ -1,4 +1,5 @@
 import { DEFAULT_PHONE, PLACEHOLDER_PHONES } from "@/lib/site-defaults";
+import { DEFAULT_WHATSAPP_MESSAGE } from "@/lib/contact-links";
 import { PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
@@ -107,16 +108,16 @@ export const DEFAULT_SITE_SETTINGS: Record<string, string> = {
   contact_email: "prasanth.dev.studio@gmail.com",
   contact_phone: DEFAULT_PHONE,
   whatsapp_number: DEFAULT_PHONE,
-  whatsapp_message: "Hi Prasanth, I saw your portfolio and would like to discuss building a custom software/web system.",
+  whatsapp_message: DEFAULT_WHATSAPP_MESSAGE,
   developer_name: "Prasanth",
   privacy_policy_custom_notes: "",
-  github_url: "https://github.com/BloodHunt029",
-  linkedin_url: "https://linkedin.com/in/prasanth-dev",
+  github_url: "",
+  linkedin_url: "",
   notification_email: "prasanth.dev.studio@gmail.com",
-  resume_url: "/Prasanth_Developer_Capabilities.pdf",
-  meta_title: "Prasanth | Real Business Software Built & Tested Live",
+  resume_url: "",
+  meta_title: "Website Design & Google Ads for Local Businesses in Chennai | Prasanth",
   meta_description:
-    "Portfolio of real completed custom business software — Rental Management Systems, Inventory Control, and Custom Web Apps.",
+    "Fast, mobile-friendly business websites from ₹14,999, plus Google & Meta ads that bring enquiries. Fixed prices, pay on approval.",
 };
 
 export const DEFAULT_PRIVACY_POLICY_PAGE = {

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/db";
-import { Star, MessageSquareQuote, ShieldCheck, CheckCircle2, Clock } from "lucide-react";
+import { Star, MessageSquareQuote, CheckCircle2, Clock } from "lucide-react";
 
 export async function TestimonialSection() {
   let testimonials: any[] = [];
@@ -19,13 +19,13 @@ export async function TestimonialSection() {
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold uppercase tracking-wider">
             <MessageSquareQuote className="w-4 h-4 text-amber-700" />
-            <span>Verified Client Proof & Track Record</span>
+            <span>Clients</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0a192f]">
-            Delivered Custom Software for Real Operations
+            Recent Clients
           </h2>
           <p className="text-slate-600 text-sm max-w-xl mx-auto">
-            Direct developer collaboration, 100% full source code ownership, and battle-tested production deployments.
+            Businesses I&apos;ve built websites and software for.
           </p>
         </div>
 
@@ -43,7 +43,7 @@ export async function TestimonialSection() {
                       <Star key={i} className="w-4 h-4 fill-current" />
                     ))}
                   </div>
-                  <p className="text-slate-700 text-sm leading-relaxed italic">"{t.quote}"</p>
+                  <p className="text-slate-700 text-sm leading-relaxed italic">&ldquo;{t.quote}&rdquo;</p>
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 flex items-center gap-3">
@@ -77,7 +77,7 @@ export async function TestimonialSection() {
                 </span>
               </div>
               <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                "Full-stack custom platform engineered for client e-commerce operations, order tracking, and custom workflow automation with real-time database management."
+                &ldquo;Full-stack custom platform engineered for client e-commerce operations, order tracking, and custom workflow automation with real-time database management.&rdquo;
               </p>
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2 font-mono">
                 <span className="flex items-center gap-1.5">
@@ -107,7 +107,7 @@ export async function TestimonialSection() {
                 </span>
               </div>
               <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                "Tailored business management tool for site project estimates, contractor material allocation, and automated client status reporting."
+                &ldquo;Tailored business management tool for site project estimates, contractor material allocation, and automated client status reporting.&rdquo;
               </p>
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2 font-mono">
                 <span className="flex items-center gap-1.5">
@@ -125,7 +125,7 @@ export async function TestimonialSection() {
 
         <div className="text-center pt-4">
           <p className="text-xs text-slate-500 italic">
-            * Ask me directly during consultation — happy to connect you with past client references.
+            Want to speak to a past client? Ask me — I&apos;m happy to connect you.
           </p>
         </div>
       </div>

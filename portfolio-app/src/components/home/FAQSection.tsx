@@ -10,31 +10,37 @@ interface FAQItem {
   category?: string;
 }
 
+// Shown when no FAQs are published in Admin → FAQs (published ones replace these).
 const defaultFaqs: FAQItem[] = [
   {
-    question: "Do I get 100% full ownership of the source code?",
+    question: "How much does a website cost?",
     answer:
-      "Yes, absolutely. Once the project is completed and handed over, you receive 100% unencumbered IP rights to all custom source code, database schemas, and assets. Zero vendor lock-in or recurring developer licensing fees.",
+      "Business websites start at ₹14,999 (up to 5 pages). A website with an admin panel, Google Business Profile and tracking is ₹29,999. Website + Google/Meta ads setup is ₹49,999. Online stores and custom software are quoted after a free call. The price is fixed before we start.",
   },
   {
-    question: "How do we handle project payments and milestones?",
+    question: "How long will it take?",
     answer:
-      "I work on structured milestone payments (typically 30% upfront deposit to initiate architecture, 40% upon staging build presentation, and 30% upon final production deployment and code transfer).",
+      "A starter website goes live in about 7 days, a full business website in 10–14 days. The biggest factor is how quickly you can share your content (logo, photos, services) — I'll help you write it if needed.",
   },
   {
-    question: "What happens after launch? Do you provide maintenance?",
+    question: "How do payments work?",
     answer:
-      "Every project includes 30 days of complimentary post-launch bug fixing and monitoring. After 30 days, optional retainer plans are available for ongoing feature development, server optimization, and security updates.",
+      "50% advance to start, and the remaining 50% only after you approve the finished website, before it goes live. UPI or bank transfer. GST invoice available.",
   },
   {
-    question: "Can you build systems that integrate with my existing tools?",
+    question: "Are there any yearly charges?",
     answer:
-      "Yes. I specialize in REST API and Webhook integrations — connecting custom web apps with Payment Gateways (Stripe, Razorpay, PayPal), Accounting Software (QuickBooks, Tally), CRM databases, and SMS/WhatsApp alert channels.",
+      "Only your domain renewal (about ₹800–1,000/year for .in or .com), paid directly in your name. Hosting is set up on a free or low-cost plan. The care plan (₹1,499/month) is optional.",
   },
   {
-    question: "How long does a typical custom software MVP take to build?",
+    question: "Will the website be in my name? Can I edit it myself?",
     answer:
-      "Most custom rental, inventory, or booking MVPs ship to production within 2 to 4 weeks. Timeline depends on scope, custom workflow complexity, and third-party API dependencies.",
+      "Yes. The domain is registered in your name and you get full access. With the Business package you get a simple admin panel to change text, photos and offers yourself.",
+  },
+  {
+    question: "Can you also get me customers through Google or Instagram ads?",
+    answer:
+      "Yes — that's my specialty alongside building websites. I set up Google Ads or Meta (Facebook/Instagram) ads with proper tracking, so you can see how many enquiries each rupee of ad spend brings. Ad budget is paid by you directly to Google/Meta.",
   },
 ];
 
@@ -56,10 +62,10 @@ export function FAQSection({ items }: { items?: FAQItem[] }) {
             <span>Frequently Asked Questions</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0a192f]">
-            Everything You Need to Know Before Starting
+            Common Questions
           </h2>
           <p className="text-slate-600 text-sm max-w-xl mx-auto">
-            Clear, transparent answers about source code ownership, timeline, payment milestones, and post-launch support.
+            Straight answers about price, timeline, payments and what happens after launch.
           </p>
         </div>
 

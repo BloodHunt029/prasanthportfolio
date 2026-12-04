@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Code2, Menu, X, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { Code2, Menu, X, ArrowUpRight } from "lucide-react";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -39,11 +39,11 @@ export function Navbar() {
   }
 
   const navLinks = [
-    { name: "Services", href: "/services" },
-    { name: "Projects & Work", href: "/projects" },
-    { name: "Live Demos", href: "/demos", highlight: true },
-    { name: "About", href: "/about" },
-    { name: "Contact", href: "/contact" },
+    { name: "Services", href: "/services", highlight: false },
+    { name: "Pricing", href: "/services#pricing", highlight: false },
+    { name: "Work", href: "/projects", highlight: false },
+    { name: "About", href: "/about", highlight: false },
+    { name: "Contact", href: "/contact", highlight: false },
   ];
 
   return (
@@ -60,7 +60,7 @@ export function Navbar() {
                 Prasanth<span className="text-amber-600">.dev</span>
               </span>
               <span className="text-xs text-slate-500 font-medium tracking-wide">
-                Custom Web Systems
+                Websites & Ads
               </span>
             </div>
           </Link>

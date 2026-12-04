@@ -1,4 +1,3 @@
-import { DEFAULT_PHONE } from "@/lib/site-defaults";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -6,6 +5,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { QuickContactWidget } from "@/components/ui/QuickContactWidget";
 import { Analytics } from "@/components/analytics/Analytics";
+import { getSafeSiteSettings } from "@/lib/db";
+import { getContactLinks } from "@/lib/contact-links";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -18,29 +19,33 @@ export const viewport = {
   initialScale: 1,
 };
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://prasanthportfolio-five.vercel.app";
+
 export const metadata: Metadata = {
-  title: "Prasanth | Custom Business Web Apps & Software Solutions",
+  title: {
+    default: "Website Design & Google Ads for Local Businesses in Chennai | Prasanth",
+    template: "%s",
+  },
   description:
-    "Freelance custom web development studio specializing in Rental Management Systems, Inventory Control, and Enterprise Web Applications. Explore live interactive demos.",
+    "Fast, mobile-friendly business websites from ₹14,999, plus Google & Meta ads that bring enquiries. Fixed prices, pay on approval. Chennai-based, working across India.",
   keywords: [
-    "custom web app developer",
-    "rental management software developer",
-    "inventory management system custom",
-    "freelance software engineer",
-    "business web app developer",
+    "website design chennai",
+    "website developer chennai",
+    "small business website india",
+    "google ads for local business",
+    "clinic website design",
+    "website and digital marketing chennai",
   ],
   authors: [{ name: "Prasanth" }],
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://prasanthportfolio-five.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: "Prasanth | Real Business Software Built & Tested Live",
-    description: "Bespoke rental management systems, inventory tracking suites, and custom web applications.",
-    siteName: "Prasanth Dev Studio",
+    title: "Websites That Bring Customers to Your Business | Prasanth",
+    description: "Business websites from ₹14,999 + Google & Meta ads setup. Fixed price, pay 50% after approval.",
+    siteName: "Prasanth",
     locale: "en_IN",
     type: "website",
   },
 };
-
-import { getSafeSiteSettings } from "@/lib/db";
 
 export default async function RootLayout({
   children,
@@ -48,54 +53,38 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const siteSettings = await getSafeSiteSettings();
+  const contact = getContactLinks(siteSettings);
+  const linkedinUrl =
+    siteSettings.linkedin_url && siteSettings.linkedin_url !== "https://linkedin.com/in/prasanth-dev"
+      ? siteSettings.linkedin_url
+      : undefined;
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Person",
-        "@id": "https://prasanthportfolio-five.vercel.app/#person",
-        name: siteSettings.developer_name || "Prasanth",
-        jobTitle: "Full-Stack Software Engineer & Web Developer",
-        url: "https://prasanthportfolio-five.vercel.app",
-        image: "https://prasanthportfolio-five.vercel.app/images/developer-workbench.png",
-        sameAs: [
-          siteSettings.github_url || "https://github.com/BloodHunt029",
-          siteSettings.linkedin_url || "https://linkedin.com/in/prasanth-dev",
-        ],
-        address: {
-          "@type": "PostalAddress",
-          addressLocality: "Chennai",
-          addressRegion: "Tamil Nadu",
-          addressCountry: "India",
-        },
-        knowsAbout: [
-          "Next.js",
-          "React",
-          "TypeScript",
-          "PostgreSQL",
-          "Custom Web Development",
-          "Rental Management Systems",
-          "Inventory Control Systems",
-        ],
-      },
-      {
         "@type": "ProfessionalService",
-        "@id": "https://prasanthportfolio-five.vercel.app/#service",
-        name: "Prasanth – Web Developer Studio",
-        url: "https://prasanthportfolio-five.vercel.app",
-        logo: "https://prasanthportfolio-five.vercel.app/images/developer-workbench.png",
-        description: "Bespoke web development services, rental management applications, and inventory tracking systems for business operations.",
+        "@id": `${SITE_URL}/#business`,
+        name: "Prasanth — Websites & Digital Marketing",
+        url: SITE_URL,
+        description:
+          "Website design, Google & Meta ads, online stores and custom business software for local businesses in Chennai and across India.",
         priceRange: "₹₹",
+        telephone: contact.phone,
+        email: contact.email,
+        areaServed: ["Chennai", "Tamil Nadu", "India"],
         address: {
           "@type": "PostalAddress",
           addressLocality: "Chennai",
           addressRegion: "Tamil Nadu",
-          addressCountry: "India",
+          addressCountry: "IN",
         },
-        telephone: siteSettings.contact_phone || DEFAULT_PHONE,
-        email: siteSettings.contact_email || "prasanth.dev.studio@gmail.com",
-        founder: { "@id": "https://prasanthportfolio-five.vercel.app/#person" },
+        founder: {
+          "@type": "Person",
+          name: siteSettings.developer_name || "Prasanth",
+          jobTitle: "Web Developer & Performance Marketer",
+          ...(linkedinUrl ? { sameAs: [linkedinUrl] } : {}),
+        },
       },
     ],
   };
@@ -105,13 +94,20 @@ export default async function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
         />
       </head>
       <body className="bg-white text-slate-800 min-h-screen flex flex-col antialiased selection:bg-amber-100 selection:text-amber-900">
         <Navbar />
         <main className="flex-1 pt-20">{children}</main>
-        <Footer />
+        <Footer
+          phone={contact.phone}
+          callHref={contact.callHref}
+          whatsappHref={contact.whatsappHref}
+          email={contact.email}
+          emailHref={contact.emailHref}
+          linkedinUrl={linkedinUrl}
+        />
         <QuickContactWidget
           whatsappNumber={siteSettings.whatsapp_number || siteSettings.contact_phone}
           contactPhone={siteSettings.contact_phone || siteSettings.whatsapp_number}

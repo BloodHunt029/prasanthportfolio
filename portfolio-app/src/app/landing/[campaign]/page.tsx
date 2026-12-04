@@ -19,8 +19,10 @@ import {
 import { ContactForm } from "@/components/contact/ContactForm";
 import { TrackedContactLink } from "@/components/ui/TrackedContactLink";
 import { getSafeProjects, getSafeSiteSettings } from "@/lib/db";
-import { DEFAULT_PHONE, PACKAGES, CARE_PLAN } from "@/lib/site-defaults";
-import { LANDING_CAMPAIGNS, resolveCity, withCity } from "@/lib/landing-campaigns";
+import { getContactLinks } from "@/lib/contact-links";
+import { PricingSection } from "@/components/marketing/PricingSection";
+import { ProcessSteps } from "@/components/marketing/ProcessSteps";
+import { LANDING_CAMPAIGNS, DEFAULT_CITY, resolveCity, withCity } from "@/lib/landing-campaigns";
 
 type Props = {
   params: Promise<{ campaign: string }>;
@@ -53,11 +55,8 @@ export default async function CampaignLandingPage({ params, searchParams }: Prop
   const city = resolveCity((await searchParams).city);
   const [settings, projects] = await Promise.all([getSafeSiteSettings(), getSafeProjects()]);
 
-  const phone = settings.whatsapp_number || settings.contact_phone || DEFAULT_PHONE;
-  const phoneDigits = phone.replace(/\D/g, "");
-  const callHref = `tel:+${phoneDigits}`;
-  const whatsappHref = `https://wa.me/${phoneDigits}?text=${encodeURIComponent(config.whatsappMessage)}`;
-  const source = `landing:${config.slug}${city !== "Chennai" ? `:${city.toLowerCase()}` : ""}`;
+  const { phone, callHref, whatsappHref } = getContactLinks(settings, config.whatsappMessage);
+  const source = `landing:${config.slug}${city !== DEFAULT_CITY ? `:${city.toLowerCase()}` : ""}`;
   const recentWork = projects.slice(0, 3);
 
   return (
@@ -145,62 +144,7 @@ export default async function CampaignLandingPage({ params, searchParams }: Prop
         </div>
       </section>
 
-      {/* ── Pricing ────────────────────────────────────────────────────────────── */}
-      <section className="bg-slate-50 border-y border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">Simple, Fixed Pricing</h2>
-            <p className="text-sm text-slate-600">No hourly billing, no surprises. You know the full price before we start.</p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
-            {PACKAGES.map((pkg) => {
-              const highlight = pkg.id === config.highlightPackage;
-              return (
-                <div
-                  key={pkg.id}
-                  className={`relative rounded-2xl p-6 sm:p-7 flex flex-col bg-white ${
-                    highlight ? "border-2 border-amber-400 shadow-xl shadow-amber-500/10" : "border border-slate-200 shadow-sm"
-                  }`}
-                >
-                  {highlight && (
-                    <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold whitespace-nowrap">
-                      Recommended for you
-                    </span>
-                  )}
-                  <h3 className="text-lg font-bold text-[#0a192f]">{pkg.name}</h3>
-                  <p className="text-xs text-slate-500 mt-1">{pkg.bestFor}</p>
-                  <div className="mt-4 flex items-baseline gap-1.5">
-                    <span className="text-3xl font-extrabold text-[#0a192f]">{pkg.price}</span>
-                    <span className="text-xs text-slate-500">{pkg.note}</span>
-                  </div>
-                  <p className="text-xs font-semibold text-amber-700 mt-1">{pkg.timeline}</p>
-                  <ul className="mt-5 space-y-2.5 flex-1">
-                    {pkg.features.map((f) => (
-                      <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
-                        <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <a
-                    href="#lead-form"
-                    className={`mt-6 w-full py-3 rounded-xl text-sm font-bold text-center transition-all ${
-                      highlight
-                        ? "bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 hover:opacity-95"
-                        : "bg-slate-100 text-[#0a192f] hover:bg-slate-200"
-                    }`}
-                  >
-                    Get a Quote
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-          <p className="text-center text-xs text-slate-500 mt-6">
-            Optional {CARE_PLAN.name}: {CARE_PLAN.price} — {CARE_PLAN.features.join(" · ")}. GST extra if applicable.
-          </p>
-        </div>
-      </section>
+      <PricingSection highlight={config.highlightPackage} ctaHref="#lead-form" />
 
       {/* ── Recent work (shows automatically once projects are published in Admin) ── */}
       {recentWork.length > 0 && (
@@ -227,25 +171,7 @@ export default async function CampaignLandingPage({ params, searchParams }: Prop
         </section>
       )}
 
-      {/* ── How it works ───────────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">How It Works</h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            { n: "1", t: "Free 15-minute call", d: "Tell me about your business. I'll suggest what you need — and what you don't — with a fixed price." },
-            { n: "2", t: "Design preview", d: "Pay 50% and see a working preview of your site within days. Request changes until you're happy." },
-            { n: "3", t: "Go live", d: "Approve, pay the balance, and your site goes live on your own domain. I'll show you how to use it." },
-          ].map((s) => (
-            <div key={s.n} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 font-extrabold flex items-center justify-center">{s.n}</span>
-              <h3 className="font-bold text-[#0a192f] mt-4">{s.t}</h3>
-              <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{s.d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+      <ProcessSteps />
 
       {/* ── Why me ─────────────────────────────────────────────────────────────── */}
       <section className="bg-[#0a192f] text-white">

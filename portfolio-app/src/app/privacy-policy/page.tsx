@@ -84,7 +84,7 @@ export default async function PrivacyPolicyPage() {
         {/* Quick Contact Footer Box */}
         <div className="pt-6 border-t border-slate-200">
           <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1 font-mono text-slate-800">
-            <div>Studio Developer: Prasanth – Web Developer</div>
+            <div>Prasanth – Web Developer & Digital Marketer</div>
             <div>Official Email: {developerEmail}</div>
             <div>Direct Phone: {developerPhone}</div>
             <div>Location: Chennai, Tamil Nadu, India</div>

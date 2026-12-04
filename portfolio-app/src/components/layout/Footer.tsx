@@ -2,153 +2,104 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Code2, Mail, ExternalLink, ShieldCheck } from "lucide-react";
+import { Code2, Mail, MessageCircle, Phone, MapPin } from "lucide-react";
+import { trackContactClick } from "@/lib/track";
 
-export function Footer() {
+interface FooterProps {
+  phone: string;
+  callHref: string;
+  whatsappHref: string;
+  email: string;
+  emailHref: string;
+  linkedinUrl?: string;
+}
+
+export function Footer({ phone, callHref, whatsappHref, email, emailHref, linkedinUrl }: FooterProps) {
   const pathname = usePathname();
-
-  if (pathname?.startsWith("/admin")) {
-    return null;
-  }
+  if (pathname?.startsWith("/admin")) return null;
 
   return (
-    <footer className="bg-slate-50 border-t border-slate-200 pt-16 pb-12 text-slate-600">
+    <footer className="bg-slate-50 border-t border-slate-200 pt-14 pb-10 text-slate-600">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-200">
-          {/* Brand Col */}
-          <div className="md:col-span-1 space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-10 border-b border-slate-200">
+          <div className="space-y-4">
             <Link href="/" className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 flex items-center justify-center text-slate-950 font-bold shadow-md shadow-amber-500/20">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-200 flex items-center justify-center text-slate-950 shadow-md shadow-amber-500/20">
                 <Code2 className="w-5 h-5 stroke-[2.5]" />
               </div>
               <span className="font-bold text-lg text-[#0a192f]">
                 Prasanth<span className="text-amber-600">.dev</span>
               </span>
             </Link>
-            <p className="text-sm text-slate-600 leading-relaxed">
-              Engineering bespoke business software solutions — Rental Management Systems, Inventory Tracking, and high-performance custom web applications.
+            <p className="text-sm leading-relaxed">
+              Websites, Google &amp; Meta ads, and simple business software for local businesses in Chennai and across
+              India.
             </p>
-            <div className="flex items-center gap-3 pt-2">
-              <a
-                href="https://github.com/BloodHunt029"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#0a192f] hover:border-amber-400 transition-colors shadow-sm"
-                aria-label="GitHub Profile"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z" />
-                </svg>
-              </a>
-              <a
-                href="https://linkedin.com/in/prasanth-dev"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#0a192f] hover:border-amber-400 transition-colors shadow-sm"
-                aria-label="LinkedIn Profile"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
-              </a>
-              <a
-                href="mailto:prasanth.dev.studio@gmail.com"
-                className="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-[#0a192f] hover:border-amber-400 transition-colors shadow-sm"
-                aria-label="Email Prasanth"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
-            </div>
+            <p className="text-sm inline-flex items-center gap-1.5">
+              <MapPin className="w-4 h-4 text-amber-600" /> Chennai, Tamil Nadu
+            </p>
           </div>
 
-          {/* Quick Links */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold text-[#0a192f] uppercase tracking-wider">Navigation</h4>
+            <h2 className="text-sm font-bold text-[#0a192f] uppercase tracking-wider">Services</h2>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/services" className="hover:text-amber-600 transition-colors">
-                  Services & Pricing
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects" className="hover:text-amber-600 transition-colors">
-                  Portfolio Projects
-                </Link>
-              </li>
-              <li>
-                <Link href="/demos" className="hover:text-amber-700 transition-colors flex items-center gap-1.5 text-amber-700 font-semibold">
-                  <span>Interactive Live Demos</span>
-                  <ExternalLink className="w-3 h-3" />
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-amber-600 transition-colors">
-                  About & Process
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="hover:text-amber-600 transition-colors">
-                  Request a Free Quote
-                </Link>
-              </li>
+              <li><Link href="/services" className="hover:text-amber-700">Business Websites</Link></li>
+              <li><Link href="/landing/website-and-ads" className="hover:text-amber-700">Website + Google / Meta Ads</Link></li>
+              <li><Link href="/landing/clinic-website" className="hover:text-amber-700">Clinic & Doctor Websites</Link></li>
+              <li><Link href="/services" className="hover:text-amber-700">Online Stores & Custom Software</Link></li>
+              <li><Link href="/services#pricing" className="hover:text-amber-700">Pricing</Link></li>
             </ul>
           </div>
 
-          {/* Core Specialties */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold text-[#0a192f] uppercase tracking-wider">Flagship Solutions</h4>
+            <h2 className="text-sm font-bold text-[#0a192f] uppercase tracking-wider">Pages</h2>
             <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/projects/propflow-rental-management" className="hover:text-amber-700 transition-colors">
-                  Rental & Lease Systems
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects/nexusstock-inventory-system" className="hover:text-amber-700 transition-colors">
-                  Inventory & Stock Suites
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects/omnibooking-platform" className="hover:text-amber-700 transition-colors">
-                  Appointment Booking Engines
-                </Link>
-              </li>
-              <li>
-                <Link href="/projects/pulseanalytics-saas-dashboard" className="hover:text-amber-700 transition-colors">
-                  Executive CRM Dashboards
-                </Link>
-              </li>
+              <li><Link href="/projects" className="hover:text-amber-700">My Work</Link></li>
+              <li><Link href="/about" className="hover:text-amber-700">About</Link></li>
+              <li><Link href="/contact" className="hover:text-amber-700">Get a Free Quote</Link></li>
+              {linkedinUrl && (
+                <li>
+                  <a href={linkedinUrl} target="_blank" rel="noopener noreferrer" className="hover:text-amber-700">
+                    LinkedIn
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
 
-          {/* Technology Guarantee */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold text-[#0a192f] uppercase tracking-wider">Tech Guarantee</h4>
-            <div className="p-4 rounded-xl glass-card border border-slate-200 space-y-2 shadow-sm">
-              <div className="flex items-center gap-2 text-xs font-bold text-amber-700">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
-                100% Direct Developer Access
-              </div>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Zero agency bloat. Enterprise Next.js, React, and TypeScript codebases built directly for your business operations.
-              </p>
-            </div>
+            <h2 className="text-sm font-bold text-[#0a192f] uppercase tracking-wider">Contact</h2>
+            <ul className="space-y-3 text-sm">
+              <li>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackContactClick("whatsapp")}
+                  className="inline-flex items-center gap-2 font-semibold text-[#128C7E] hover:underline"
+                >
+                  <MessageCircle className="w-4 h-4" /> WhatsApp me
+                </a>
+              </li>
+              <li>
+                <a href={callHref} onClick={() => trackContactClick("phone")} className="inline-flex items-center gap-2 hover:text-amber-700">
+                  <Phone className="w-4 h-4 text-amber-600" /> {phone}
+                </a>
+              </li>
+              <li>
+                <a href={emailHref} onClick={() => trackContactClick("email")} className="inline-flex items-center gap-2 hover:text-amber-700 break-all">
+                  <Mail className="w-4 h-4 text-amber-600 shrink-0" /> {email}
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} Prasanth Custom Web Studio. All rights reserved.</p>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
+          <p>© {new Date().getFullYear()} Prasanth. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link href="/privacy-policy" className="hover:text-[#0a192f] transition-colors">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="hover:text-[#0a192f] transition-colors">
-              Terms & Conditions
-            </Link>
-            <Link href="/contact" className="hover:text-amber-700 flex items-center gap-1 text-amber-700 font-semibold">
-              <span>Direct Consultation</span>
-            </Link>
+            <Link href="/privacy-policy" className="hover:text-[#0a192f]">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-[#0a192f]">Terms &amp; Conditions</Link>
           </div>
         </div>
       </div>

@@ -1,386 +1,354 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import Image from "next/image";
-import { getSafeProjects } from "@/lib/db";
 import {
   ArrowRight,
-  ExternalLink,
-  Clock,
+  MessageCircle,
+  Phone,
+  Stethoscope,
+  UtensilsCrossed,
+  Building2,
+  GraduationCap,
+  Store,
+  Scissors,
+  Wrench,
+  Rocket,
+  Globe,
+  Megaphone,
+  ShoppingCart,
+  CalendarCheck,
   UserCheck,
-  Award,
-  LifeBuoy,
-  Sparkles,
   ShieldCheck,
+  IndianRupee,
+  KeyRound,
+  CheckCircle2,
+  BellRing,
+  MapPin,
+  Star,
 } from "lucide-react";
+import { getSafeProjects, getSafeSiteSettings, prisma, withDbTimeout } from "@/lib/db";
+import { getContactLinks } from "@/lib/contact-links";
 import { FAQSection } from "@/components/home/FAQSection";
 import { TestimonialSection } from "@/components/home/TestimonialSection";
-import { ResumeDownloadModal } from "@/components/ui/ResumeDownloadModal";
-import { SpotlightCard } from "@/components/ui/SpotlightCard";
-import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
-import { prisma, withDbTimeout } from "@/lib/db";
+import { PricingSection } from "@/components/marketing/PricingSection";
+import { ProcessSteps } from "@/components/marketing/ProcessSteps";
+import { TrackedContactLink } from "@/components/ui/TrackedContactLink";
 
 export const revalidate = 300;
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const INDUSTRIES = [
+  { icon: Stethoscope, name: "Clinics & Doctors", href: "/landing/clinic-website" },
+  { icon: UtensilsCrossed, name: "Restaurants & Cafés", href: "/contact?type=Business%20Website" },
+  { icon: Building2, name: "Real Estate & Builders", href: "/contact?type=Business%20Website" },
+  { icon: GraduationCap, name: "Schools & Coaching", href: "/contact?type=Business%20Website" },
+  { icon: Store, name: "Shops & Showrooms", href: "/contact?type=Online%20Store" },
+  { icon: Scissors, name: "Salons, Spas & Gyms", href: "/contact?type=Booking%20System" },
+  { icon: Wrench, name: "Home Services & Interiors", href: "/contact?type=Business%20Website" },
+  { icon: Rocket, name: "Startups & New Brands", href: "/contact?type=Website%20%2B%20Ads" },
+];
+
+const SERVICES = [
+  {
+    icon: Globe,
+    title: "Business Websites",
+    desc: "Fast, mobile-friendly websites that make your business look trustworthy and send enquiries to your WhatsApp.",
+    from: "From ₹14,999",
+  },
+  {
+    icon: Megaphone,
+    title: "Website + Google / Meta Ads",
+    desc: "A landing page built to convert, plus ad setup and tracking — so you know exactly what each rupee brings back.",
+    from: "From ₹49,999",
+  },
+  {
+    icon: ShoppingCart,
+    title: "Online Stores",
+    desc: "Sell online with UPI, cards and cash-on-delivery via Razorpay, with simple order and stock management.",
+    from: "Quote after call",
+  },
+  {
+    icon: CalendarCheck,
+    title: "Booking & Custom Software",
+    desc: "Appointment booking, billing, inventory, CRM — simple tools that replace notebooks, Excel and WhatsApp chaos.",
+    from: "Quote after call",
+  },
+];
+
+const WHY_ME = [
+  {
+    icon: UserCheck,
+    title: "You talk to the person building it",
+    desc: "No sales team, no middlemen. Your WhatsApp comes straight to me.",
+  },
+  {
+    icon: Megaphone,
+    title: "Developer + ads marketer",
+    desc: "I also run Google & Meta ads, so your site is built to bring enquiries — not just to look nice.",
+  },
+  {
+    icon: IndianRupee,
+    title: "Fixed price, pay on approval",
+    desc: "Price agreed upfront. 50% to start, 50% only after you approve the finished site.",
+  },
+  {
+    icon: KeyRound,
+    title: "You own everything",
+    desc: "Domain in your name, full access, no lock-in. Leave any time and take it all with you.",
+  },
+];
+
 export default async function HomePage() {
-  const featuredProjects = await getSafeProjects();
-
-  let settingsMap: Record<string, string> = {};
-  let dbFaqs: any[] = [];
-
-  try {
-    const [settings, faqs] = await Promise.all([
-      withDbTimeout(prisma.siteSetting.findMany(), 2000, []),
-      withDbTimeout(
-        prisma.fAQ.findMany({
-          where: { isPublished: true },
-          orderBy: { displayOrder: "asc" },
-        }),
-        2000,
-        []
-      ),
-    ]);
-
-    settingsMap = settings.reduce((acc, curr) => {
-      acc[curr.key] = curr.value;
-      return acc;
-    }, {} as Record<string, string>);
-
-    dbFaqs = faqs;
-  } catch (e) {
-    console.warn("Failed to fetch settings/faqs from DB:", e);
-  }
+  const [projects, settings, dbFaqs] = await Promise.all([
+    getSafeProjects(),
+    getSafeSiteSettings(),
+    withDbTimeout(
+      prisma.fAQ.findMany({ where: { isPublished: true }, orderBy: { displayOrder: "asc" } }),
+      2000,
+      []
+    ),
+  ]);
+  const { phone, callHref, whatsappHref } = getContactLinks(settings);
+  const recentWork = projects.slice(0, 4);
 
   return (
-    <div className="space-y-24 pb-20 overflow-hidden relative">
-      {/* Background Architectural Grid Pattern */}
-      <div className="absolute inset-0 bg-grid-pattern bg-radial-gradient-mask pointer-events-none opacity-70" />
+    <div className="overflow-hidden">
+      {/* ── Hero ───────────────────────────────────────────────────────────────── */}
+      <section className="relative bg-gradient-to-b from-amber-50/70 via-white to-white">
+        <div className="absolute inset-0 bg-grid-pattern bg-radial-gradient-mask pointer-events-none opacity-60" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-20 lg:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/80 border border-amber-200 text-amber-800 text-xs font-semibold">
+              <MapPin className="w-3.5 h-3.5" />
+              Websites & Ads for Businesses in Chennai and across India
+            </span>
 
-      {/* 1. Hero Section */}
-      <section className="relative pt-12 lg:pt-20 pb-16 overflow-hidden">
-        {/* Ambient Pulsing Glows */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[380px] bg-amber-500/5 blur-[140px] rounded-full pointer-events-none animate-pulse-glow" />
-        <div className="absolute top-1/3 right-10 w-[450px] h-[320px] bg-blue-900/5 blur-[120px] rounded-full pointer-events-none animate-pulse-glow" />
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0a192f] tracking-tight leading-[1.1]">
+              Websites That Bring <span className="gradient-text-gold">Customers</span> to Your Business
+            </h1>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center lg:text-left">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left Hero Copy */}
-            <div className="lg:col-span-7 space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold tracking-wide shadow-sm animate-float-slow">
-                <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                <span>Portfolio & Proven Systems Studio</span>
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#0a192f] tracking-tight leading-[1.15]">
-                Real Business Software I've Built —{" "}
-                <span className="gradient-text-gold">Ready To See Live</span>.
-              </h1>
-
-              <p className="text-lg sm:text-xl text-slate-600 max-w-2xl leading-relaxed font-normal">
-                Don't settle for agency promises. Inspect working, completed software platforms in action — then let's adapt a solution or build custom for your business operations.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-                <Link
-                  href="/demos"
-                  className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-950 font-bold text-base hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 group"
-                >
-                  <span>View Live Demos</span>
-                  <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-
-                <Link
-                  href="/contact"
-                  className="w-full sm:w-auto px-8 py-4 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-amber-400/80 text-slate-800 font-semibold text-base transition-all shadow-sm flex items-center justify-center gap-2"
-                >
-                  <span>Get a Custom Quote</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <div className="w-full sm:w-auto flex justify-center">
-                  <ResumeDownloadModal />
-                </div>
-              </div>
-
-              {/* Trust & Quantified Track Record Metrics (4-stat row with Animated Counters) */}
-              <div className="pt-6 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-2xl mx-auto lg:mx-0 text-left">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 shadow-sm">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">
-                    <AnimatedCounter value={settingsMap.stat_experience_years || "3+ Yrs"} />
-                  </div>
-                  <div className="text-xs text-slate-500 font-medium">Systems Experience</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 shadow-sm">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-700">
-                    <AnimatedCounter value={settingsMap.stat_projects_delivered || "12+"} />
-                  </div>
-                  <div className="text-xs text-slate-500 font-medium">Projects Delivered</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 shadow-sm">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-600">
-                    <AnimatedCounter value={settingsMap.stat_live_demos || "4+"} />
-                  </div>
-                  <div className="text-xs text-slate-500 font-medium">Live Working Demos</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 shadow-sm">
-                  <div className="text-2xl sm:text-3xl font-extrabold text-amber-800">
-                    <AnimatedCounter value={settingsMap.stat_code_ownership || "100%"} />
-                  </div>
-                  <div className="text-xs text-slate-500 font-medium">Code Ownership</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right Hero Graphic Showcase: Studio Workbench with Mouse Spotlight */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-                <SpotlightCard
-                  className="p-3 border-slate-200 shadow-xl space-y-3 transform hover:scale-[1.01] transition-transform bg-white"
-                  spotlightColor="rgba(197, 160, 89, 0.12)"
-                >
-                  <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 bg-slate-50/80 rounded-t-xl">
-                    <div className="flex items-center gap-2">
-                      <div className="w-3 h-3 rounded-full bg-rose-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                      <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
-                      <span className="text-xs text-slate-500 ml-2 font-mono">studio.prasanth.dev/engineering</span>
-                    </div>
-                    <span className="px-2 py-0.5 text-[10px] bg-amber-50 text-amber-800 rounded font-bold uppercase border border-amber-200">
-                      Developer Cockpit
-                    </span>
-                  </div>
-
-                  <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100">
-                    <Image
-                      src="/images/developer-workbench.png"
-                      alt="Software Engineering Workbench & Architecture UI"
-                      fill
-                      className="object-cover"
-                      priority
-                    />
-                  </div>
-
-                  <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
-                    <div>
-                      <div className="font-bold text-[#0a192f]">Full-Stack Business Architecture</div>
-                      <div className="text-slate-500 text-[11px]">Next.js 16 • React 19 • TypeScript • Prisma</div>
-                    </div>
-                    <Link
-                      href="/about"
-                      className="px-3.5 py-1.5 bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 rounded-lg font-bold hover:brightness-105 transition-all flex items-center gap-1 shadow-sm"
-                    >
-                      <span>Process</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                </SpotlightCard>
-
-                <div className="absolute -bottom-6 -left-6 hidden sm:flex items-center gap-3 p-3.5 rounded-xl glass-card border border-slate-200 shadow-xl z-30">
-                  <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold border border-amber-200">
-                    <ShieldCheck className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-[#0a192f]">100% Direct Developer</div>
-                    <div className="text-[11px] text-slate-500">Zero agency bloat • Fast 2-4 wk sprints</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. "Why Work With Me" Value-Props 4-Column Strip with Mouse Spotlights */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-12">
-          <h2 className="text-xs font-bold uppercase tracking-widest text-amber-700">Differentiation & Trust</h2>
-          <h3 className="text-3xl font-extrabold text-[#0a192f]">Why Work With Me</h3>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Column 1: On-Time Delivery */}
-          <SpotlightCard className="p-6 space-y-4" spotlightColor="rgba(197, 160, 89, 0.12)">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
-              <Clock className="w-6 h-6" />
-            </div>
-            <h4 className="text-lg font-bold text-[#0a192f]">On-Time Delivery</h4>
-            <p className="text-slate-600 text-xs leading-relaxed">
-              Track record of shipping working, production-ready software on schedule with strict milestone timelines.
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+              I build fast, mobile-friendly websites for local businesses — and set up Google &amp; Meta ads so the
+              enquiries actually come in. Fixed prices from <strong className="text-[#0a192f]">₹14,999</strong>.
             </p>
-          </SpotlightCard>
 
-          {/* Column 2: Direct Access */}
-          <SpotlightCard className="p-6 space-y-4" spotlightColor="rgba(197, 160, 89, 0.12)">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
-              <UserCheck className="w-6 h-6" />
-            </div>
-            <h4 className="text-lg font-bold text-[#0a192f]">Direct Access</h4>
-            <p className="text-slate-600 text-xs leading-relaxed">
-              Work directly with the senior software engineer building your system — zero agency layers or account managers.
-            </p>
-          </SpotlightCard>
-
-          {/* Column 3: Proven Process */}
-          <SpotlightCard className="p-6 space-y-4" spotlightColor="rgba(197, 160, 89, 0.12)">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
-              <Award className="w-6 h-6" />
-            </div>
-            <h4 className="text-lg font-bold text-[#0a192f]">Proven Process</h4>
-            <p className="text-slate-600 text-xs leading-relaxed">
-              Real delivered software products as evidence, not just promises. Test live working demos before committing.
-            </p>
-          </SpotlightCard>
-
-          {/* Column 4: Ongoing Support */}
-          <SpotlightCard className="p-6 space-y-4" spotlightColor="rgba(197, 160, 89, 0.12)">
-            <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
-              <LifeBuoy className="w-6 h-6" />
-            </div>
-            <h4 className="text-lg font-bold text-[#0a192f]">Ongoing Support</h4>
-            <p className="text-slate-600 text-xs leading-relaxed">
-              Ownership doesn't end at launch; post-launch maintenance, automated backups, and feature iterations included.
-            </p>
-          </SpotlightCard>
-        </div>
-      </section>
-
-      {/* 4. Featured Projects Section with Interactive Spotlight Cards */}
-      {featuredProjects.length > 0 && (
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
-          <div>
-            <h2 className="text-xs font-bold uppercase tracking-widest text-amber-700 mb-2">Full Portfolio Evidence</h2>
-            <h3 className="text-3xl font-extrabold text-[#0a192f]">Featured Software Projects</h3>
-          </div>
-          <Link
-            href="/projects"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:text-amber-800"
-          >
-            <span>Browse All Projects</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {featuredProjects.map((project) => {
-            const techList = JSON.parse(project.techStack || "[]");
-            return (
-              <SpotlightCard
-                key={project.id}
-                className="flex flex-col group border-slate-200 shadow-sm hover:shadow-xl"
-                spotlightColor="rgba(197, 160, 89, 0.12)"
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+              <Link
+                href="/contact"
+                className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-950 font-bold text-base hover:brightness-105 transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2"
               >
-                <div className="relative aspect-[16/9] bg-slate-100 overflow-hidden">
-                  <Image
-                    src={project.coverImage}
-                    alt={project.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent opacity-70" />
+                Get a Free Quote <ArrowRight className="w-4 h-4" />
+              </Link>
+              <TrackedContactLink
+                channel="whatsapp"
+                href={whatsappHref}
+                className="w-full sm:w-auto px-7 py-4 rounded-xl bg-[#25D366] text-white font-bold text-base hover:brightness-95 transition-all shadow-lg shadow-green-500/20 flex items-center justify-center gap-2"
+              >
+                <MessageCircle className="w-5 h-5" /> WhatsApp Me
+              </TrackedContactLink>
+            </div>
 
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-[#0a192f] border border-slate-200/80 shadow-sm backdrop-blur-md">
-                    {project.category}
-                  </span>
+            <div className="flex flex-wrap justify-center lg:justify-start gap-x-6 gap-y-2 text-sm text-slate-600">
+              {["Fixed price, no hidden charges", "Pay 50% after approval", "Live in 7–14 days"].map((t) => (
+                <span key={t} className="inline-flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4 text-amber-600" /> {t}
+                </span>
+              ))}
+            </div>
+          </div>
 
-                  {project.demoUrl && (
-                    <a
-                      href={project.demoUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="absolute bottom-4 right-4 px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-bold text-xs hover:brightness-105 transition-all shadow-md shadow-amber-500/20 flex items-center gap-1.5 z-30"
-                    >
-                      <span>Live Demo</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-
-                <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <h4 className="text-xl font-bold text-[#0a192f] group-hover:text-amber-700 transition-colors">
-                      {project.title}
-                    </h4>
-                    {project.businessType && (
-                      <div className="text-xs text-amber-700 font-semibold mt-1">
-                        Built for: {project.businessType}
-                      </div>
-                    )}
-                    <p className="text-slate-600 text-sm mt-2 leading-relaxed line-clamp-3">
-                      {project.shortDesc}
-                    </p>
+          {/* Illustration: a phone showing a business site + an incoming enquiry */}
+          <div className="lg:col-span-5 flex justify-center" aria-hidden="true">
+            <div className="relative">
+              <div className="w-[260px] sm:w-[280px] rounded-[2.5rem] bg-[#0a192f] p-3 shadow-2xl shadow-slate-900/30">
+                <div className="rounded-[2rem] bg-white overflow-hidden">
+                  <div className="h-6 flex items-center justify-center">
+                    <span className="w-16 h-1.5 rounded-full bg-slate-200" />
                   </div>
-
-                  <div className="space-y-4 pt-2 border-t border-slate-100">
-                    <div className="flex flex-wrap gap-1.5">
-                      {techList.slice(0, 5).map((tech: string, idx: number) => (
-                        <span
-                          key={idx}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200"
-                        >
-                          {tech}
-                        </span>
+                  <div className="px-4 pb-5 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-extrabold text-[#0a192f]">Smile Dental Care</span>
+                      <span className="w-5 h-5 rounded-md bg-slate-100" />
+                    </div>
+                    <div className="rounded-xl bg-gradient-to-br from-sky-100 to-amber-50 p-4 space-y-2">
+                      <div className="text-[13px] font-extrabold text-[#0a192f] leading-tight">
+                        Gentle dental care in Velachery
+                      </div>
+                      <div className="flex text-amber-500">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star key={i} className="w-3 h-3 fill-current" />
+                        ))}
+                      </div>
+                      <div className="flex gap-1.5 pt-1">
+                        <span className="px-2.5 py-1 rounded-md bg-[#0a192f] text-white text-[9px] font-bold">Book Appointment</span>
+                        <span className="px-2.5 py-1 rounded-md bg-[#25D366] text-white text-[9px] font-bold">WhatsApp</span>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {["Cleaning", "Braces", "Implants"].map((t) => (
+                        <div key={t} className="rounded-lg bg-slate-50 border border-slate-100 py-2 text-center text-[9px] font-semibold text-slate-600">
+                          {t}
+                        </div>
                       ))}
                     </div>
-
-                    <div className="flex items-center justify-between pt-1">
-                      <Link
-                        href={`/projects/${project.slug}`}
-                        className="text-xs font-bold text-slate-700 hover:text-amber-700 flex items-center gap-1"
-                      >
-                        <span>Case Study Details</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-
-                      {project.demoCredentials && (
-                        <span className="text-[11px] text-amber-800 font-mono bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
-                          Credentials Included
-                        </span>
-                      )}
+                    <div className="h-16 rounded-lg bg-slate-100 flex items-center justify-center text-[9px] text-slate-400">
+                      <MapPin className="w-3 h-3 mr-1" /> Google Maps
                     </div>
                   </div>
                 </div>
-              </SpotlightCard>
-            );
-          })}
+              </div>
+
+              <div className="absolute -left-10 sm:-left-20 top-[58%] w-56 rounded-2xl bg-white border border-slate-200 shadow-xl p-3 flex gap-2.5 animate-float-slow">
+                <span className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0">
+                  <BellRing className="w-4 h-4" />
+                </span>
+                <div className="text-[11px] leading-snug">
+                  <div className="font-bold text-[#0a192f]">New enquiry from website</div>
+                  <div className="text-slate-500">&quot;Need appointment for tooth pain tomorrow&quot;</div>
+                </div>
+              </div>
+
+              <div className="absolute -right-6 sm:-right-12 bottom-16 rounded-2xl bg-white border border-slate-200 shadow-xl px-3 py-2.5 text-[11px]">
+                <div className="text-slate-500">Leads this week</div>
+                <div className="text-lg font-extrabold text-[#0a192f]">
+                  +12 <span className="text-emerald-600 text-xs font-bold">↑</span>
+                </div>
+              </div>
+              <p className="text-center text-[10px] text-slate-400 mt-3">Example design</p>
+            </div>
+          </div>
         </div>
       </section>
+
+      {/* ── Who I help ─────────────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">Built for Local Businesses Like Yours</h2>
+          <p className="text-sm text-slate-600">If your customers search on Google or scroll Instagram, you need to be there.</p>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {INDUSTRIES.map(({ icon: Icon, name, href }) => (
+            <Link
+              key={name}
+              href={href}
+              className="group rounded-2xl border border-slate-200 bg-white p-5 flex flex-col items-center text-center gap-3 shadow-sm hover:border-amber-300 hover:shadow-md transition-all"
+            >
+              <span className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center group-hover:scale-105 transition-transform">
+                <Icon className="w-6 h-6" />
+              </span>
+              <span className="text-sm font-semibold text-[#0a192f]">{name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ── Services ───────────────────────────────────────────────────────────── */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div className="space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">What I Do</h2>
+            <p className="text-sm text-slate-600">Everything you need to get found online and turn visitors into enquiries.</p>
+          </div>
+          <Link href="/services" className="text-sm font-semibold text-amber-700 hover:text-amber-800 inline-flex items-center gap-1">
+            All services <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {SERVICES.map(({ icon: Icon, title, desc, from }) => (
+            <div key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col">
+              <Icon className="w-8 h-8 text-amber-600" />
+              <h3 className="font-bold text-[#0a192f] mt-4">{title}</h3>
+              <p className="text-sm text-slate-600 mt-2 leading-relaxed flex-1">{desc}</p>
+              <p className="text-sm font-bold text-amber-700 mt-4">{from}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <PricingSection />
+
+      {/* ── Recent work (appears once projects are published in Admin) ─────────── */}
+      {recentWork.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="flex items-end justify-between gap-4 mb-8">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">Recent Work</h2>
+            <Link href="/projects" className="text-sm font-semibold text-amber-700 hover:text-amber-800 inline-flex items-center gap-1">
+              See all <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {recentWork.map((p) => (
+              <Link
+                key={p.id}
+                href={`/projects/${p.slug}`}
+                className="group rounded-2xl overflow-hidden border border-slate-200 bg-white shadow-sm hover:shadow-lg transition-shadow"
+              >
+                <div className="relative aspect-[16/9] bg-slate-100">
+                  <Image
+                    src={p.coverImage}
+                    alt={p.title}
+                    fill
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-lg font-bold text-[#0a192f] group-hover:text-amber-700 transition-colors">{p.title}</h3>
+                  {p.businessType && <p className="text-xs font-semibold text-amber-700 mt-1">{p.businessType}</p>}
+                  <p className="text-sm text-slate-600 mt-2 line-clamp-2">{p.shortDesc}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* 5. Client Testimonials Section */}
+      <ProcessSteps />
+
+      {/* ── Why me ─────────────────────────────────────────────────────────────── */}
+      <section className="bg-[#0a192f] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-center mb-10">Why Work With Me</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {WHY_ME.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="space-y-3">
+                <Icon className="w-7 h-7 text-amber-400" />
+                <h3 className="font-bold text-lg">{title}</h3>
+                <p className="text-sm text-slate-300 leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <TestimonialSection />
 
-      {/* 5.5 Dynamic FAQ Section */}
       <FAQSection items={dbFaqs} />
 
-      {/* 6. "Ready To Start Your Project?" High-Contrast Luxury Navy CTA Anchor Banner */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="relative rounded-3xl bg-gradient-to-r from-slate-900 via-[#0a192f] to-slate-900 border border-amber-500/30 p-10 sm:p-16 text-center space-y-6 overflow-hidden shadow-2xl text-white">
-          <div className="max-w-2xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold uppercase tracking-wider mx-auto border border-amber-500/30">
-              Conversion Final Push
-            </div>
-            <h3 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-              Ready To Start Your Custom Software Project?
-            </h3>
-            <p className="text-slate-300 text-base leading-relaxed">
-              Whether you want to adapt my proven Rental or Inventory systems or build a fully custom application tailored to your business, let's discuss your requirements today.
-            </p>
-          </div>
-          <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+      {/* ── Final CTA ──────────────────────────────────────────────────────────── */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div className="rounded-3xl bg-gradient-to-br from-amber-50 to-white border border-amber-200 p-8 sm:p-14 text-center space-y-5">
+          <ShieldCheck className="w-10 h-10 text-amber-600 mx-auto" />
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0a192f]">Let&apos;s Get Your Business Online</h2>
+          <p className="text-slate-600 max-w-xl mx-auto">
+            Free 15-minute consultation. No obligation. Tell me about your business and I&apos;ll suggest the right
+            package — with a fixed price.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
             <Link
               href="/contact"
-              className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-yellow-600 text-slate-950 font-bold text-base hover:brightness-105 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-amber-500/25 flex items-center justify-center gap-2"
+              className="px-8 py-4 rounded-xl bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 font-bold hover:opacity-95 inline-flex items-center justify-center gap-2"
             >
-              <span>Get Your Free Custom Proposal</span>
-              <ArrowRight className="w-5 h-5" />
+              Get a Free Quote <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link
-              href="/demos"
-              className="w-full sm:w-auto px-6 py-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+            <TrackedContactLink
+              channel="phone"
+              href={callHref}
+              className="px-8 py-4 rounded-xl bg-white border border-slate-200 text-[#0a192f] font-semibold hover:border-amber-400 inline-flex items-center justify-center gap-2"
             >
-              <span>Explore Live Demos First</span>
-              <ExternalLink className="w-4 h-4 text-amber-400" />
-            </Link>
+              <Phone className="w-4 h-4 text-amber-600" /> Call {phone}
+            </TrackedContactLink>
           </div>
         </div>
       </section>

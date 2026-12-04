@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   return {
     title: page.metaTitle || `${page.title} | Prasanth Dev`,
-    description: page.metaDescription || `Read ${page.title} on Prasanth Dev Studio.`,
+    description: page.metaDescription || `Read ${page.title} on Prasanth's website.`,
   };
 }
 
@@ -65,7 +65,7 @@ export default async function CustomDynamicPage({ params }: { params: Promise<{ 
         {/* Footer Contact Box */}
         <div className="pt-6 border-t border-slate-800/80">
           <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs space-y-1 font-mono text-emerald-400">
-            <div>Studio Developer: Prasanth – Web Developer</div>
+            <div>Prasanth – Web Developer & Digital Marketer</div>
             <div>Official Email: {developerEmail}</div>
             <div>Direct Phone: {developerPhone}</div>
           </div>

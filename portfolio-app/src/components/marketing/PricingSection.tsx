@@ -1,0 +1,86 @@
+import { CheckCircle2 } from "lucide-react";
+import { PACKAGES, CARE_PLAN } from "@/lib/site-defaults";
+
+type PackageId = (typeof PACKAGES)[number]["id"];
+
+/**
+ * The 3 fixed-price packages + care plan. Prices come from src/lib/site-defaults.ts.
+ * `ctaHref` is where each "Get a Quote" button goes (e.g. "#lead-form" or "/contact").
+ */
+export function PricingSection({
+  highlight = "business",
+  ctaHref = "/contact",
+  title = "Simple, Fixed Pricing",
+  subtitle = "No hourly billing, no surprises. You know the full price before we start.",
+  id = "pricing",
+}: {
+  highlight?: PackageId;
+  ctaHref?: string;
+  title?: string;
+  subtitle?: string;
+  id?: string;
+}) {
+  return (
+    <section id={id} className="bg-slate-50 border-y border-slate-200 scroll-mt-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0a192f]">{title}</h2>
+          <p className="text-sm text-slate-600">{subtitle}</p>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          {PACKAGES.map((pkg) => {
+            const isHighlighted = pkg.id === highlight;
+            const href = ctaHref.startsWith("#")
+              ? ctaHref
+              : `${ctaHref}?type=${encodeURIComponent(pkg.id === "growth" ? "Website + Ads" : "Business Website")}`;
+            return (
+              <div
+                key={pkg.id}
+                className={`relative rounded-2xl p-6 sm:p-7 flex flex-col bg-white ${
+                  isHighlighted
+                    ? "border-2 border-amber-400 shadow-xl shadow-amber-500/10"
+                    : "border border-slate-200 shadow-sm"
+                }`}
+              >
+                {isHighlighted && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-amber-500 text-white text-[11px] font-bold whitespace-nowrap">
+                    Most popular
+                  </span>
+                )}
+                <h3 className="text-lg font-bold text-[#0a192f]">{pkg.name}</h3>
+                <p className="text-xs text-slate-500 mt-1">{pkg.bestFor}</p>
+                <div className="mt-4 flex items-baseline gap-1.5">
+                  <span className="text-3xl font-extrabold text-[#0a192f]">{pkg.price}</span>
+                  <span className="text-xs text-slate-500">{pkg.note}</span>
+                </div>
+                <p className="text-xs font-semibold text-amber-700 mt-1">{pkg.timeline}</p>
+                <ul className="mt-5 space-y-2.5 flex-1">
+                  {pkg.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                      <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href={href}
+                  className={`mt-6 w-full py-3 rounded-xl text-sm font-bold text-center transition-all ${
+                    isHighlighted
+                      ? "bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 hover:opacity-95"
+                      : "bg-slate-100 text-[#0a192f] hover:bg-slate-200"
+                  }`}
+                >
+                  Get a Quote
+                </a>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-center text-xs text-slate-500 mt-6">
+          Optional {CARE_PLAN.name}: {CARE_PLAN.price} — {CARE_PLAN.features.join(" · ")}. Online stores and custom
+          software are quoted after a free call. GST extra if applicable.
+        </p>
+      </div>
+    </section>
+  );
+}

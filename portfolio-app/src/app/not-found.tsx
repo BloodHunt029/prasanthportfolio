@@ -44,7 +44,7 @@ export default function NotFound() {
               </div>
               <div>
                 <div className="text-xs font-bold">Home Page</div>
-                <div className="text-[10px] text-slate-500">Main studio overview</div>
+                <div className="text-[10px] text-slate-500">Websites & ads for your business</div>
               </div>
             </Link>
 
@@ -69,7 +69,7 @@ export default function NotFound() {
                 <Mail className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-xs font-bold">Contact Studio</div>
+                <div className="text-xs font-bold">Get a Free Quote</div>
                 <div className="text-[10px] text-slate-500">Get custom proposal</div>
               </div>
             </Link>
@@ -82,7 +82,7 @@ export default function NotFound() {
             href="/"
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 font-bold text-sm hover:opacity-95 transition-all shadow-lg shadow-[#c5a059]/20"
           >
-            <span>Return to Studio Homepage</span>
+            <span>Back to Homepage</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

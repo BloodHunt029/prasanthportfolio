@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "nodejs";
 
-export const alt = "Prasanth | Custom Web Development & Business Software Studio";
+export const alt = "Prasanth | Websites & Google Ads for Local Businesses";
 export const size = {
   width: 1200,
   height: 630,
@@ -68,7 +68,7 @@ export default async function Image() {
               alignSelf: "flex-start",
             }}
           >
-            Bespoke Business Software Studio
+            Websites That Bring Customers
           </div>
 
           <div
@@ -84,7 +84,7 @@ export default async function Image() {
           </div>
 
           <div style={{ display: "flex", fontSize: "22px", color: "#94a3b8", lineHeight: "1.4" }}>
-            Rental Management Systems • Inventory & Stock Control • Custom Web Platforms
+            Business Websites from ₹14,999 • Google & Meta Ads • Chennai, India
           </div>
         </div>
 

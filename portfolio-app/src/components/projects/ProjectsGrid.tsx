@@ -73,7 +73,20 @@ export function ProjectsGrid({ initialProjects }: { initialProjects: ProjectItem
       </div>
 
       {/* Grid */}
-      {filteredProjects.length === 0 ? (
+      {projects.length === 0 ? (
+        <div className="glass-card p-12 rounded-2xl text-center space-y-4 border border-slate-200 shadow-sm">
+          <p className="text-[#0a192f] font-semibold text-lg">New projects are being added</p>
+          <p className="text-sm text-slate-500 max-w-md mx-auto">
+            Want to see examples similar to your business? Ask me on WhatsApp or request a quote and I&apos;ll share them.
+          </p>
+          <a
+            href="/contact"
+            className="inline-block px-6 py-3 rounded-xl bg-gradient-to-r from-[#c5a059] to-[#d4af37] text-slate-950 font-bold text-sm hover:opacity-95"
+          >
+            Ask for Examples
+          </a>
+        </div>
+      ) : filteredProjects.length === 0 ? (
         <div className="glass-card p-12 rounded-2xl text-center space-y-3 border border-slate-200 shadow-sm">
           <p className="text-[#0a192f] font-semibold text-lg">No matching projects found</p>
           <p className="text-xs text-slate-500">Try adjusting your search terms or category filter.</p>

@@ -11,7 +11,7 @@ import { trackContactClick } from "@/lib/track";
 export function QuickContactWidget({
   whatsappNumber = DEFAULT_PHONE,
   contactPhone = DEFAULT_PHONE,
-  customMessage = "Hi Prasanth, I saw your portfolio and would like to discuss building a custom software/web system.",
+  customMessage = "Hi Prasanth, I saw your website and I'd like to discuss a website for my business.",
 }: {
   whatsappNumber?: string;
   contactPhone?: string;
