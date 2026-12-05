@@ -25,12 +25,12 @@ const defaultFaqs: FAQItem[] = [
   {
     question: "How do payments work?",
     answer:
-      "50% advance to start, and the remaining 50% only after you approve the finished website, before it goes live. UPI or bank transfer. GST invoice available.",
+      "50% advance to start, and the remaining 50% only after you approve the finished website, before it goes live. All prices include GST, and a GST invoice is provided. UPI or bank transfer.",
   },
   {
     question: "Are there any yearly charges?",
     answer:
-      "Only your domain renewal (about ₹800–1,000/year for .in or .com), paid directly in your name. Hosting is set up on a free or low-cost plan. The care plan (₹1,499/month) is optional.",
+      "Nothing in the first year — your .in/.com domain, hosting and maintenance are included free. From year 2, you can take the optional care plan (₹9,999/year, covers domain, hosting and small changes) or just renew your domain yourself (about ₹1,000/year). The domain is always in your name.",
   },
   {
     question: "Will the website be in my name? Can I edit it myself?",

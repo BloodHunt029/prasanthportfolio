@@ -1,5 +1,5 @@
-import { CheckCircle2 } from "lucide-react";
-import { PACKAGES, CARE_PLAN } from "@/lib/site-defaults";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { PACKAGES, CARE_PLAN, GUARANTEES } from "@/lib/site-defaults";
 
 type PackageId = (typeof PACKAGES)[number]["id"];
 
@@ -11,7 +11,7 @@ export function PricingSection({
   highlight = "business",
   ctaHref = "/contact",
   title = "Simple, Fixed Pricing",
-  subtitle = "No hourly billing, no surprises. You know the full price before we start.",
+  subtitle = "No hourly billing, no surprises. Prices include GST, and your first year of domain, hosting and maintenance is free.",
   id = "pricing",
 }: {
   highlight?: PackageId;
@@ -76,9 +76,21 @@ export function PricingSection({
             );
           })}
         </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8">
+          {GUARANTEES.map((g) => (
+            <div key={g.title} className="flex items-start gap-3 rounded-xl bg-white border border-slate-200 p-4">
+              <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div>
+                <p className="text-sm font-bold text-[#0a192f]">{g.title}</p>
+                <p className="text-xs text-slate-600 mt-0.5">{g.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
         <p className="text-center text-xs text-slate-500 mt-6">
-          Optional {CARE_PLAN.name}: {CARE_PLAN.price} — {CARE_PLAN.features.join(" · ")}. Online stores and custom
-          software are quoted after a free call. GST extra if applicable.
+          All prices include GST. Your 1st year of domain, hosting &amp; maintenance is free. From year 2: optional{" "}
+          {CARE_PLAN.name} {CARE_PLAN.price} ({CARE_PLAN.features.join(" · ")}), or just renew your domain yourself
+          (about ₹1,000/year). Online stores and custom software are quoted after a free call.
         </p>
       </div>
     </section>

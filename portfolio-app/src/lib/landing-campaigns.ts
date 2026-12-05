@@ -38,7 +38,7 @@ export interface LandingCampaign {
 const COMMON_FAQS = [
   {
     q: "How do payments work?",
-    a: "50% advance to start, 50% after you approve the finished website and before it goes live. UPI, bank transfer, and GST invoice available.",
+    a: "50% advance to start, 50% after you approve the finished website and before it goes live. All prices include GST, with a GST invoice. UPI or bank transfer.",
   },
   {
     q: "Will I own the website?",
@@ -46,7 +46,7 @@ const COMMON_FAQS = [
   },
   {
     q: "What if I need changes later?",
-    a: "Small text and photo changes are free for the first 30 days. After that, you can update content yourself, take the ₹1,499/month care plan, or pay per change.",
+    a: "Before launch, changes are unlimited. After launch, small text and photo changes are free for the whole first year. After that, you can update content yourself, take the ₹9,999/year care plan, or pay per change.",
   },
 ];
 
@@ -90,7 +90,7 @@ export const LANDING_CAMPAIGNS: Record<string, LandingCampaign> = {
       },
       {
         q: "Are there yearly charges?",
-        a: "Only your domain renewal (around ₹800–1,000/year for a .in or .com). Hosting is set up on a free/low-cost plan. The optional care plan is ₹1,499/month.",
+        a: "Nothing in the first year — domain, hosting and maintenance are included free. From year 2, either the optional care plan (₹9,999/year) or just your domain renewal (about ₹1,000/year).",
       },
       ...COMMON_FAQS,
     ],

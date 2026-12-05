@@ -28,6 +28,7 @@ export const BUDGET_RANGES = [
 
 /**
  * Website packages shown on landing pages. Change prices/features here — every page updates.
+ * All prices INCLUDE GST. Year 1 domain, hosting & maintenance are included.
  * Ad spend is always paid by the client directly to Google/Meta, never included in these prices.
  */
 export const PACKAGES = [
@@ -35,7 +36,7 @@ export const PACKAGES = [
     id: "starter",
     name: "Starter Website",
     price: "₹14,999",
-    note: "one-time",
+    note: "one-time, incl. GST",
     timeline: "Live in 7 days",
     bestFor: "New businesses that need to be found online",
     features: [
@@ -44,14 +45,14 @@ export const PACKAGES = [
       "Enquiry form sent to your WhatsApp / email",
       "Google Maps location & business hours",
       "Basic Google SEO setup",
-      "Domain & hosting setup (domain billed at cost)",
+      "FREE for 1st year: .in/.com domain, hosting & maintenance",
     ],
   },
   {
     id: "business",
     name: "Business Website",
     price: "₹29,999",
-    note: "one-time",
+    note: "one-time, incl. GST",
     timeline: "Live in 10–14 days",
     bestFor: "Established businesses that want more enquiries",
     featured: true,
@@ -68,7 +69,7 @@ export const PACKAGES = [
     id: "growth",
     name: "Website + Leads",
     price: "₹49,999",
-    note: "one-time + ad budget",
+    note: "incl. GST + ad budget",
     timeline: "Live in 14–21 days",
     bestFor: "Businesses ready to run Google / Meta ads",
     features: [
@@ -82,8 +83,20 @@ export const PACKAGES = [
   },
 ] as const;
 
+/** Optional from year 2 — year 1 domain, hosting & maintenance are included in every package. */
 export const CARE_PLAN = {
   name: "Care Plan",
-  price: "₹1,499/month",
-  features: ["Hosting & uptime monitoring", "Monthly backups & security updates", "Small text/photo changes"],
+  price: "₹9,999/year",
+  features: [
+    "Domain renewal & hosting",
+    "Uptime monitoring, backups & security updates",
+    "Small text/photo changes",
+  ],
 };
+
+/** Shown under the pricing cards. Keep these promises realistic — they're commitments to clients. */
+export const GUARANTEES = [
+  { title: "Unlimited changes until launch", desc: "Design and text changes on your agreed pages until you're happy." },
+  { title: "Live on time — or ₹2,000 off", desc: "Counted from the day you share your content (logo, photos, details)." },
+  { title: "Pay the balance only after you approve", desc: "50% to start, 50% after you see the finished website." },
+];
