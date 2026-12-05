@@ -30,7 +30,7 @@ const defaultFaqs: FAQItem[] = [
   {
     question: "Are there any yearly charges?",
     answer:
-      "Nothing in the first year — your .in/.com domain, hosting and maintenance are included free. From year 2, you can take the optional care plan (₹9,999/year, covers domain, hosting and small changes) or just renew your domain yourself (about ₹1,000/year). The domain is always in your name.",
+      "No fixed charges in the first year — your .in/.com domain and hosting are included free, along with free changes for 1 month and bug fixes for 6 months after launch. From year 2, you can take the optional care plan (₹9,999/year, covers domain, hosting and small changes) or just renew your domain yourself (about ₹1,000/year). The domain is always in your name.",
   },
   {
     question: "Will the website be in my name? Can I edit it myself?",

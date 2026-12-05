@@ -11,7 +11,7 @@ export function PricingSection({
   highlight = "business",
   ctaHref = "/contact",
   title = "Simple, Fixed Pricing",
-  subtitle = "No hourly billing, no surprises. Prices include GST, and your first year of domain, hosting and maintenance is free.",
+  subtitle = "No hourly billing, no surprises. Prices include GST, and your first year of domain and hosting is free.",
   id = "pricing",
 }: {
   highlight?: PackageId;
@@ -88,7 +88,7 @@ export function PricingSection({
           ))}
         </div>
         <p className="text-center text-xs text-slate-500 mt-6">
-          All prices include GST. Your 1st year of domain, hosting &amp; maintenance is free. From year 2: optional{" "}
+          All prices include GST. Your 1st year of domain &amp; hosting is free, with free changes for 1 month and bug fixes for 6 months after launch. From year 2: optional{" "}
           {CARE_PLAN.name} {CARE_PLAN.price} ({CARE_PLAN.features.join(" · ")}), or just renew your domain yourself
           (about ₹1,000/year). Online stores and custom software are quoted after a free call.
         </p>

@@ -222,7 +222,7 @@ You agree to use the Website only for lawful purposes. You must not:
 - Payments are non-refundable once work on a stage has started, except where stated in section 9.
 - Late payments may pause the project, delay delivery, or lead to extra charges as agreed.
 - Package prices shown on the Website include GST.
-- Website packages include the domain, hosting and basic maintenance for the first year. After that, and for anything outside the package (paid plugins, APIs, stock assets, SMS/email services), third-party costs are paid by the client unless agreed otherwise.
+- Website packages include the domain and hosting for the first year. After that, and for anything outside the package (paid plugins, APIs, stock assets, SMS/email services), third-party costs are paid by the client unless agreed otherwise.
 
 #### 4. Client Responsibilities
 To deliver on time, you agree to provide content, images, logos, access credentials, feedback, and approvals promptly. Delays on your side may move the delivery timeline. You confirm that all material you provide is yours or you have the right to use it, and does not break any law or third-party rights.
@@ -241,7 +241,7 @@ Each project includes the number of revision rounds stated in the agreement. Req
 I will keep your non-public business information, credentials, and data confidential and use it only for your project. This does not apply to information that is already public, or that I must disclose by law.
 
 #### 8. Support, Maintenance, and Hosting
-Website packages include basic maintenance (hosting, security updates and small text/photo changes) for the first year after launch. Otherwise, unless a maintenance plan is agreed, support after delivery is limited to fixing bugs in my own work reported within the warranty period stated in the agreement (30 days if none is stated). New features, content updates, third-party service changes, and hosting management are separate, chargeable work.
+For website packages, bugs in my own work are fixed free for 6 months after launch, and small text/photo changes are free for 1 month after launch. New features, content updates, third-party service changes, and hosting management are separate, chargeable work.
 
 #### 9. Cancellation and Refunds
 Either party may end a project by written notice. If you cancel, you pay for all work completed and costs incurred up to the cancellation date. If I am unable to deliver the agreed work for reasons within my control, I will refund the part of the advance that relates to work not delivered.

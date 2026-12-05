@@ -46,7 +46,7 @@ const COMMON_FAQS = [
   },
   {
     q: "What if I need changes later?",
-    a: "Before launch, changes are unlimited. After launch, small text and photo changes are free for the whole first year. After that, you can update content yourself, take the ₹9,999/year care plan, or pay per change.",
+    a: "Before launch, changes are unlimited. After launch, small text and photo changes are free for 1 month, and bug fixes are free for 6 months. After that, you can update content yourself, take the ₹9,999/year care plan, or pay per change.",
   },
 ];
 
@@ -90,7 +90,7 @@ export const LANDING_CAMPAIGNS: Record<string, LandingCampaign> = {
       },
       {
         q: "Are there yearly charges?",
-        a: "Nothing in the first year — domain, hosting and maintenance are included free. From year 2, either the optional care plan (₹9,999/year) or just your domain renewal (about ₹1,000/year).",
+        a: "No fixed charges in the first year — domain and hosting are included free. From year 2, either the optional care plan (₹9,999/year) or just your domain renewal (about ₹1,000/year).",
       },
       ...COMMON_FAQS,
     ],

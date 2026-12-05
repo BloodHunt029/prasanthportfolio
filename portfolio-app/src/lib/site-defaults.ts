@@ -28,7 +28,7 @@ export const BUDGET_RANGES = [
 
 /**
  * Website packages shown on landing pages. Change prices/features here — every page updates.
- * All prices INCLUDE GST. Year 1 domain, hosting & maintenance are included.
+ * All prices INCLUDE GST. Year 1 domain & hosting included; free bug fixes for 6 months and free changes for 1 month after launch.
  * Ad spend is always paid by the client directly to Google/Meta, never included in these prices.
  */
 export const PACKAGES = [
@@ -45,7 +45,8 @@ export const PACKAGES = [
       "Enquiry form sent to your WhatsApp / email",
       "Google Maps location & business hours",
       "Basic Google SEO setup",
-      "FREE for 1st year: .in/.com domain, hosting & maintenance",
+      "FREE for 1st year: .in/.com domain & hosting",
+      "Free changes for 1 month & bug fixes for 6 months after launch",
     ],
   },
   {
@@ -83,7 +84,7 @@ export const PACKAGES = [
   },
 ] as const;
 
-/** Optional from year 2 — year 1 domain, hosting & maintenance are included in every package. */
+/** Optional from year 2 — year 1 domain & hosting are included in every package. */
 export const CARE_PLAN = {
   name: "Care Plan",
   price: "₹9,999/year",

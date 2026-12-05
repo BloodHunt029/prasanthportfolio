@@ -60,9 +60,9 @@ export default async function TermsPage() {
 
         <div className="glass-card p-5 rounded-2xl border border-slate-200/90 shadow-sm space-y-2 bg-white/95">
           <ShieldCheck className="w-5 h-5 text-blue-600" />
-          <h4 className="text-sm font-bold text-[#0a192f]">30-Day Work Warranty</h4>
+          <h4 className="text-sm font-bold text-[#0a192f]">6-Month Bug-Fix Warranty</h4>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Complimentary bug-fix guarantee included on all custom builds delivered for your business.
+            Bugs in my work are fixed free for 6 months after launch. Website changes are free for the first month.
           </p>
         </div>
 
